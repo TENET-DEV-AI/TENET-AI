@@ -185,6 +185,7 @@ npx playwright test                      # e2e: landing + console
 
 ## Documentation
 
+- [Privacy notice](https://tenet-ai.org/privacy.html) (source: `landing/privacy.html`)
 - [Design system](docs/DESIGN_SYSTEM.md)
 - [Benchmarking](docs/BENCHMARKING.md) · [Testing](docs/testing.md) · [E2E](docs/E2E_TESTING.md)
 - [Integrations](docs/integrations.md) · [Load testing](docs/load-testing.md)

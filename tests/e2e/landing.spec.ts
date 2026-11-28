@@ -104,3 +104,38 @@ test.describe('Landing Page E2E Suite', () => {
     await expect(page.locator('#product')).toBeInViewport();
   });
 });
+
+test.describe('Site furniture', () => {
+  test('serves a favicon and a web manifest', async ({ page, request }) => {
+    await page.goto(LANDING_URL);
+
+    const icon = page.locator('link[rel="icon"][href="/favicon.svg"]');
+    await expect(icon).toHaveAttribute('type', 'image/svg+xml');
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/site.webmanifest');
+
+    // The files themselves must exist, not just the tags.
+    for (const asset of ['/favicon.svg', '/favicon.ico', '/apple-touch-icon.png', '/site.webmanifest', '/robots.txt']) {
+      const response = await request.get(`${LANDING_URL}${asset}`);
+      expect(response.status(), `${asset} should be served`).toBe(200);
+    }
+  });
+
+  test('privacy page is reachable from the footer and says what is stored', async ({ page }) => {
+    await page.goto(LANDING_URL);
+    await page.locator('footer a[href="/privacy.html"]').first().click();
+
+    await expect(page).toHaveURL(/privacy\.html$/);
+    await expect(page.locator('h2')).toContainText('What we keep');
+    await expect(page.locator('.legal')).toContainText('sign-in log');
+    await expect(page.locator('.legal')).toContainText('localStorage');
+  });
+
+  test('404 page exists and offers a way back', async ({ page, request }) => {
+    const response = await request.get(`${LANDING_URL}/404.html`);
+    expect(response.status()).toBe(200);
+
+    await page.goto(`${LANDING_URL}/404.html`);
+    await expect(page.locator('h2')).toContainText('Nothing in');
+    await expect(page.locator('.notfound a[href="/"]')).toBeVisible();
+  });
+});

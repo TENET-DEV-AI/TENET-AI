@@ -9,10 +9,20 @@ framework runtime here on purpose: the whole page ships ~8 kB of JavaScript.
 
 ```
 index.html                 the page (markup, sprite, meta)
+privacy.html               what the software keeps — linked from the footer and the console
+404.html                   served by static hosts (GitHub Pages, Vercel) at the build root
 src/main.ts                reveal, masthead, theme, test bench, mobile sheet
 src/styles/tenet.css       the design system for this surface
 public/media/*.webp        the plates
+public/favicon.*           icon set: svg, ico, 16/32 png, apple-touch, 192/512
+public/site.webmanifest    install metadata
+public/robots.txt          crawl policy
+public/sitemap.xml         the two indexable pages
+public/_headers            security headers + CSP for static hosts that read it
 ```
+
+`vite.config.ts` builds all three documents. `404.html` has to sit at the build
+root for hosts to pick it up automatically.
 
 ## Run
 

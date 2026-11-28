@@ -56,6 +56,22 @@ The console calls both. Recording is fire-and-forget: if the write fails, the
 analyst still gets in. The System health view shows the seven-day total, the
 accounts, the split by provider and the last sign-in.
 
+## Abuse protection
+
+`POST /v1/signins` is the one endpoint a stranger can reach before they are
+anyone, so it carries a per-IP budget: 30 records an hour by default
+(`SIGNIN_RATE_LIMIT`, `SIGNIN_RATE_WINDOW_SECONDS`). Over budget it answers
+`429` with `Retry-After`.
+
+- The key is the **socket address**. `X-Forwarded-For` is ignored — it is
+  attacker-controlled unless a trusted proxy sets it, and a spoofable limiter is
+  worse than none. If you run behind a proxy, enforce the budget there too.
+- The limiter **fails open**: no Redis, a timeout, an open circuit breaker — the
+  sign-in still works.
+- The event endpoints are deliberately not limited here. They are the product's
+  hot path, and a bad limit would break real traffic; volumetric protection
+  belongs at the gateway.
+
 ## Turning it off
 
 ```bash

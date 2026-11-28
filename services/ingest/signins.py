@@ -26,8 +26,10 @@ from collections import Counter, deque
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Deque, Dict, List, Literal, Optional
 
-from fastapi import APIRouter, Query, Security
+from fastapi import APIRouter, HTTPException, Query, Request, Response, Security
 from pydantic import BaseModel, Field
+
+from services.ingest.ratelimit import build_limiter
 
 logger = logging.getLogger(__name__)
 
@@ -188,6 +190,17 @@ def build_router(
     router = APIRouter(prefix="/v1/signins", tags=["Sign-ins"])
     memory = MemoryStore()
 
+    # Anyone can reach a sign-in endpoint before they are anyone, so it gets a
+    # per-IP budget. 30 an hour is far above a human signing in and far below a
+    # script filling the log.
+    limit_signin = build_limiter(
+        scope="signin",
+        redis_getter=redis_getter,
+        redis_call=redis_call,
+        limit=int(os.getenv("SIGNIN_RATE_LIMIT", "30")),
+        window_seconds=int(os.getenv("SIGNIN_RATE_WINDOW_SECONDS", "3600")),
+    )
+
     async def store() -> tuple[RedisStore | MemoryStore, str]:
         client = redis_getter()
         if client is not None:
@@ -203,8 +216,23 @@ def build_router(
             "or storage is down this returns recorded=false."
         ),
     )
-    async def record_signin(request: SignInRequest, x_api_key: Optional[str] = Security(api_key_scheme)):
+    async def record_signin(
+        request: SignInRequest,
+        response: Response,
+        http_request: Request,
+        x_api_key: Optional[str] = Security(api_key_scheme),
+    ):
         await security.require_auth(x_api_key, required_permission="ingest")
+
+        allowed, retry_after = await limit_signin(http_request)
+        if not allowed:
+            # 429 with Retry-After: a polite limiter tells the caller when to come back.
+            raise HTTPException(
+                status_code=429,
+                detail="Too many sign-in records from this address. Try again later.",
+                headers={"Retry-After": str(retry_after)},
+            )
+        response.headers["Cache-Control"] = "no-store"
 
         if not _enabled():
             return SignInResponse(recorded=False, storage="none")

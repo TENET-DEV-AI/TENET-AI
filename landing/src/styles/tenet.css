@@ -537,3 +537,38 @@ tbody tr.total td.us{color:var(--ember)}
 @media(max-width:1080px){.burger{display:flex}}
 @media(max-width:520px){.burger{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.burger span{transition:none}}
+
+/* =========================================================================
+   Long-form pages — privacy, 404
+   The same paper and rules as the field manual, set for reading rather than
+   scanning: one measure, real hierarchy, no ornament.
+   ========================================================================= */
+.legal{max-width:68ch;font-size:15px;line-height:1.75;color:var(--text)}
+.legal > * + *{margin-top:1.1em}
+.legal h3{font-family:var(--f-display);font-size:clamp(19px,2vw,24px);font-weight:400;
+  letter-spacing:-.01em;margin-top:2.2em;color:var(--ink)}
+.legal h3:first-child{margin-top:0}
+.legal p{color:var(--text)}
+.legal ul{list-style:none;padding:0;margin:0;display:grid;gap:.55em}
+.legal li{position:relative;padding-left:18px}
+.legal li::before{content:"";position:absolute;left:0;top:.72em;width:8px;height:1px;background:var(--ember)}
+.legal strong{font-weight:500;color:var(--ink)}
+.legal a{color:var(--ink);border-bottom:1px solid var(--rule);text-decoration:none}
+.legal a:hover{border-color:var(--ember)}
+.legal dl{display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:.6em 1.4em;margin:0}
+.legal dt{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);padding-top:.35em}
+.legal dd{margin:0}
+.legal .stamp{margin-top:2.4em;padding-top:1.2em;border-top:1px solid var(--rule);
+  font-family:var(--f-mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.notfound{max-width:52ch}
+.notfound h2{font-family:var(--f-display);font-size:clamp(38px,7vw,84px);line-height:.98;letter-spacing:-.03em}
+.notfound h2 em{font-style:italic;font-weight:300}
+.notfound .links{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:26px;
+  font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.notfound .links a{color:var(--ink);border-bottom:1px solid var(--rule);padding-bottom:3px}
+.notfound .links a:hover{border-color:var(--ember)}
+.page-top{padding:26px 0 0}
+.page-top .top-in{display:flex;align-items:center;gap:16px;max-width:var(--max);margin:0 auto;padding-inline:var(--pad)}
+.page-top .back{margin-left:auto;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--rule);padding-bottom:2px}
+.page-top .back:hover{color:var(--ink);border-color:var(--ember)}

@@ -121,6 +121,7 @@ export default function App() {
     threat_distribution: { malicious: 0, suspicious: 0, benign: 0 },
   });
   const [loading, setLoading] = useState(false);
+  const [connection, setConnection] = useState<'live' | 'degraded' | 'offline'>('live');
   const [lastSync, setLastSync] = useState<Date | null>(null);
   const [health, setHealth] = useState({ ingest: false, analyzer: false });
   const [filters, setFilters] = useState<FilterState>(filtersFromURL);
@@ -191,11 +192,11 @@ export default function App() {
         });
       }
       if (statsRes.status === 'fulfilled') setStats(prev => statsRes.value.data || prev);
-      const reachable =
-        eventsRes.status === 'fulfilled' ||
-        statsRes.status === 'fulfilled' ||
-        ingestHealth.status === 'fulfilled' ||
-        analyzerHealth.status === 'fulfilled';
+      const answered = [eventsRes, statsRes, ingestHealth, analyzerHealth].filter(
+        result => result.status === 'fulfilled',
+      ).length;
+      const reachable = answered > 0;
+      setConnection(answered === 4 ? 'live' : answered > 0 ? 'degraded' : 'offline');
       setHealth({
         ingest: ingestHealth.status === 'fulfilled' && ingestHealth.value.status === 200,
         analyzer: analyzerHealth.status === 'fulfilled' && analyzerHealth.value.status === 200,
@@ -527,6 +528,7 @@ export default function App() {
           sub={`${events.length} events · ${openCount} open`}
           syncedLabel={syncedLabel}
           loading={loading}
+          connection={connection}
           onRefresh={() => void fetchData()}
           onShortcuts={() => setShortcutsOpen(true)}
           onMenu={() => setMobileNav(true)}

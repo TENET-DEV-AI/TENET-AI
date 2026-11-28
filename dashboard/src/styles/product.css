@@ -269,3 +269,12 @@
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;
     transition-duration:.001ms!important}
 }
+
+/* ---------- connection state ---------- */
+.pill.live i{background:var(--ember)}
+.pill.degraded{color:var(--amber);border-color:rgba(217,164,65,.36)}
+.pill.degraded i{background:var(--amber)}
+.pill.offline{color:var(--ember-2);border-color:rgba(225,89,60,.4)}
+.pill.offline i{background:var(--ember)}
+.pill i.busy{animation:tenetPulse 1.1s ease-in-out infinite}
+@keyframes tenetPulse{0%,100%{opacity:1}50%{opacity:.25}}

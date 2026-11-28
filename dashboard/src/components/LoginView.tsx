@@ -265,8 +265,11 @@ export function LoginView({ onLoginSuccess }: LoginViewProps) {
           </form>
 
           <p className="help">
-            Signing in records your email and the time, for access auditing. Trouble signing in? Ask
-            your SOC lead to add your account, or{' '}
+            Signing in records your email and the time, for access auditing —{' '}
+            <a href="https://tenet-ai.org/privacy.html" target="_blank" rel="noreferrer">
+              what we keep
+            </a>
+            . Trouble signing in? Ask your SOC lead to add your account, or{' '}
             <a href="https://github.com/TENET-DEV-AI/TENET-AI/issues" target="_blank" rel="noreferrer">
               report a problem
             </a>

@@ -3,12 +3,22 @@ interface TopBarProps {
   sub: string;
   syncedLabel: string;
   loading: boolean;
+  connection: 'live' | 'degraded' | 'offline';
   onRefresh: () => void;
   onShortcuts: () => void;
   onMenu: () => void;
 }
 
-export function TopBar({ title, sub, syncedLabel, loading, onRefresh, onShortcuts, onMenu }: TopBarProps) {
+export function TopBar({
+  title,
+  sub,
+  syncedLabel,
+  loading,
+  connection,
+  onRefresh,
+  onShortcuts,
+  onMenu,
+}: TopBarProps) {
   return (
     <header className="topbar">
       <button className="burger" onClick={onMenu} aria-label="Open navigation">
@@ -20,9 +30,9 @@ export function TopBar({ title, sub, syncedLabel, loading, onRefresh, onShortcut
       <span className="sep" />
       <span className="sub">{sub}</span>
       <div className="right">
-        <span className="pill">
+        <span className={`pill ${connection}`} title={connection === 'live' ? 'All endpoints answering' : 'Some or all endpoints are not answering'}>
           <i className={loading ? 'busy' : ''} />
-          live
+          {connection}
         </span>
         <span className="sub">{syncedLabel}</span>
         <button className="iconbtn" onClick={onShortcuts} aria-label="Keyboard shortcuts" title="Shortcuts (?)">

@@ -23,6 +23,8 @@ from typing import Any, Optional
 
 import redis.asyncio as redis
 from fastapi import FastAPI, Header, HTTPException, Query, Request, Response, Security
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.security import APIKeyHeader
 
 from services.security import SecurityManager
@@ -256,6 +258,36 @@ async def redis_call(coro):
 
 # Sign-in log: who opened the console. Separate module so this file stays about
 # events; the router borrows our Redis plumbing and auth.
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+    """Keep FastAPI's detail list, but add the correlation id the logs use."""
+    return JSONResponse(
+        status_code=422,
+        content={
+            "detail": exc.errors(),
+            "correlation_id": correlation_id_var.get(),
+        },
+    )
+
+
+@app.exception_handler(Exception)
+async def unhandled_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Last resort: never leak a traceback, always leave a trail.
+
+    The correlation id in the response is the same one in the log line, so a
+    support report can be traced without asking the caller for anything.
+    """
+    correlation_id = correlation_id_var.get()
+    logger.exception("Unhandled error on %s %s [%s]: %s", request.method, request.url.path, correlation_id, exc)
+    return JSONResponse(
+        status_code=500,
+        content={
+            "detail": "Internal server error",
+            "correlation_id": correlation_id,
+        },
+    )
+
+
 app.include_router(
     build_signin_router(
         redis_getter=lambda: redis_client,
