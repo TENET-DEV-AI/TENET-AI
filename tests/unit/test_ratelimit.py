@@ -73,9 +73,12 @@ class TestClientKey:
         request = FakeRequest("203.0.113.9")
         key = client_key(request, "signin")
         assert key.startswith("signin:")
-        # The address itself is never part of the key.
+        # The address itself is never part of the key…
         assert "203.0.113.9" not in key
+        # …it is stable for one caller…
         assert key == client_key(FakeRequest("203.0.113.9"), "signin")
+        # …and different callers get different buckets, or everyone shares one.
+        assert key != client_key(FakeRequest("203.0.113.10"), "signin")
 
     def test_ignores_a_missing_client(self):
         request = type("Req", (), {"client": None, "headers": {}})()

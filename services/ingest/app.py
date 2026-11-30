@@ -79,7 +79,12 @@ REDIS_PORT = _ENV_DEFAULTS["REDIS_PORT"]
 REDIS_TIMEOUT_S = _ENV_DEFAULTS["REDIS_TIMEOUT_S"]
 API_HOST = _ENV_DEFAULTS["API_HOST"]
 API_PORT = _ENV_DEFAULTS["API_PORT"]
-CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
+def _parse_origins(raw: str) -> list[str]:
+    """Normalise an origin list the same way for the middleware and the handlers."""
+    return [origin.strip() for origin in raw.split(",") if origin.strip()]
+
+
+CORS_ORIGINS = _parse_origins(os.getenv("CORS_ORIGINS", "http://localhost:3000"))
 
 CB_FAILURE_THRESHOLD = _ENV_DEFAULTS["CB_FAILURE_THRESHOLD"]
 CB_RECOVERY_TIMEOUT_S = _ENV_DEFAULTS["CB_RECOVERY_TIMEOUT_S"]
@@ -174,13 +179,8 @@ api_key_scheme = APIKeyHeader(
 )
 
 app.add_middleware(PrometheusMiddleware)
-# Kept so the error handlers below can answer with the same headers the
-# middleware would have added — a browser cannot read a 500 it is not allowed to.
-_CORS_ORIGINS: list[str] = [
-    origin.strip()
-    for origin in os.getenv("CORS_ORIGINS", "http://localhost:5174").split(",")
-    if origin.strip()
-]
+# Same list the middleware uses — a browser cannot read a 500 it is not allowed to.
+_CORS_ORIGINS = CORS_ORIGINS
 
 app.add_middleware(
     CORSMiddleware,
