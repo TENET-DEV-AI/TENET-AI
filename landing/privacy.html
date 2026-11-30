@@ -3,9 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script>
-(function(){try{var t=localStorage.getItem("tenet-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();
-</script>
+<script src="/theme.js"></script>
 <title>Privacy — TENET AI</title>
 <meta name="description" content="What TENET AI collects, why, and for how long. The site sets no tracking cookies and runs no analytics; the console keeps a sign-in log for access auditing.">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -56,7 +54,7 @@
         <dt>Recorded</dt>
         <dd>Email address, sign-in provider (Google or credentials), the role the session opened with, the Workspace domain when Google supplies one, and the time.</dd>
         <dt>Not recorded</dt>
-        <dd>IP address, user agent, device fingerprint, prompt or event content, and anything you do after signing in.</dd>
+        <dd>IP address, user agent, device fingerprint, prompt or event content, and anything you do after signing in. The rate limiter that protects the sign-in endpoint keeps counters keyed by a hash of the caller's address — countable, not readable.</dd>
         <dt>Why</dt>
         <dd>Access auditing — who can read intercepted traffic is a security question, and the log answers it. It is also what makes the seven-day count in the console possible.</dd>
         <dt>How long</dt>

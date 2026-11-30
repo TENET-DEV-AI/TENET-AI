@@ -3,9 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script>
-(function(){try{var t=localStorage.getItem("tenet-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();
-</script>
+<script src="/theme.js"></script>
 <title>TENET AI — Defensive middleware for LLM applications</title>
 <meta name="description" content="TENET AI sits between your application and any LLM. It inspects every prompt for injection, jailbreaks and extraction in under 10 ms. MIT licensed, self-hosted.">
 <meta property="og:title" content="TENET AI — The firewall for your AI">

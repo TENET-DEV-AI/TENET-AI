@@ -3,9 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script>
-(function(){try{var t=localStorage.getItem("tenet-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();
-</script>
+<script src="/theme.js"></script>
 <title>404 — not in the log · TENET AI</title>
 <meta name="description" content="That page does not exist. Here is the way back.">
 <meta name="robots" content="noindex">
@@ -39,7 +37,7 @@
     </div>
 
     <div class="notfound">
-      <h2>Nothing in<br><em>the log.</em></h2>
+      <h1>Nothing in<br><em>the log.</em></h1>
       <p class="lede" style="margin-top:22px">
         That address does not exist on this site. It may have moved, or it may never have been here —
         either way, the server has no record of it.

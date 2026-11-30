@@ -549,20 +549,23 @@ tbody tr.total td.us{color:var(--ember)}
   letter-spacing:-.01em;margin-top:2.2em;color:var(--ink)}
 .legal h3:first-child{margin-top:0}
 .legal p{color:var(--text)}
-.legal ul{list-style:none;padding:0;margin:0;display:grid;gap:.55em}
+.legal ul{list-style:none;padding:0;margin-bottom:0;display:grid;gap:.55em}
 .legal li{position:relative;padding-left:18px}
 .legal li::before{content:"";position:absolute;left:0;top:.72em;width:8px;height:1px;background:var(--ember)}
 .legal strong{font-weight:500;color:var(--ink)}
 .legal a{color:var(--ink);border-bottom:1px solid var(--rule);text-decoration:none}
 .legal a:hover{border-color:var(--ember)}
-.legal dl{display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:.6em 1.4em;margin:0}
+.legal dl{display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:.6em 1.4em;margin-bottom:0}
 .legal dt{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);padding-top:.35em}
 .legal dd{margin:0}
-.legal .stamp{margin-top:2.4em;padding-top:1.2em;border-top:1px solid var(--rule);
-  font-family:var(--f-mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.legal .stamp{position:static;transform:none;opacity:1;display:block;pointer-events:auto;box-shadow:none;
+  margin:2.4em 0 0;padding:1.2em 0 0;border:0;border-top:1px solid var(--rule);border-radius:0;
+  background:none;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--faint)}
 .notfound{max-width:52ch}
-.notfound h2{font-family:var(--f-display);font-size:clamp(38px,7vw,84px);line-height:.98;letter-spacing:-.03em}
-.notfound h2 em{font-style:italic;font-weight:300}
+.notfound h1,.notfound h2{font-family:var(--f-display);font-size:clamp(38px,7vw,84px);line-height:.98;
+  letter-spacing:-.03em;font-weight:400;margin:0}
+.notfound h1 em,.notfound h2 em{font-style:italic;font-weight:300}
 .notfound .links{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:26px;
   font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
 .notfound .links a{color:var(--ink);border-bottom:1px solid var(--rule);padding-bottom:3px}

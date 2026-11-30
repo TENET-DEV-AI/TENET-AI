@@ -44,6 +44,12 @@ const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 const PASSWORD_ENABLED =
   import.meta.env.DEV || import.meta.env.VITE_ALLOW_PASSWORD_AUTH === 'true';
 
+/**
+ * The privacy notice belongs to whoever runs this deployment. Point it at your
+ * own page with VITE_PRIVACY_URL; the project default is the hosted notice.
+ */
+const PRIVACY_URL = import.meta.env.VITE_PRIVACY_URL || 'https://tenet-ai.org/privacy.html';
+
 export function LoginView({ onLoginSuccess }: LoginViewProps) {
   const googleEnabled = Boolean(GOOGLE_CLIENT_ID);
   const anyMethodEnabled = googleEnabled || PASSWORD_ENABLED;
@@ -266,7 +272,7 @@ export function LoginView({ onLoginSuccess }: LoginViewProps) {
 
           <p className="help">
             Signing in records your email and the time, for access auditing —{' '}
-            <a href="https://tenet-ai.org/privacy.html" target="_blank" rel="noreferrer">
+            <a href={PRIVACY_URL} target="_blank" rel="noreferrer">
               what we keep
             </a>
             . Trouble signing in? Ask your SOC lead to add your account, or{' '}

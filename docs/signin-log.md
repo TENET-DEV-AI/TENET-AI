@@ -23,6 +23,9 @@ One JSON record per sign-in:
 **Nothing else.** No IP address, no user agent, no prompt or event content, no
 cookies, no device fingerprint.
 
+The rate limiter keeps its own counters, keyed by a SHA-256 hash of the caller's
+address — enough to count, not enough to identify.
+
 Redis keys, when Redis is available:
 
 | Key | Type | Purpose |
@@ -58,16 +61,22 @@ accounts, the split by provider and the last sign-in.
 
 ## Abuse protection
 
-`POST /v1/signins` is the one endpoint a stranger can reach before they are
-anyone, so it carries a per-IP budget: 30 records an hour by default
-(`SIGNIN_RATE_LIMIT`, `SIGNIN_RATE_WINDOW_SECONDS`). Over budget it answers
-`429` with `Retry-After`.
+`POST /v1/signins` needs only the deployment's shared API key — it identifies the
+console, not the analyst — so a script holding that key could fill the log. The
+write therefore carries a per-caller budget: 30 records an hour by default
+(`SIGNIN_RATE_LIMIT`, `SIGNIN_RATE_WINDOW_SECONDS`, both validated at startup).
+Over budget it answers `429` with `Retry-After`.
 
-- The key is the **socket address**. `X-Forwarded-For` is ignored — it is
-  attacker-controlled unless a trusted proxy sets it, and a spoofable limiter is
-  worse than none. If you run behind a proxy, enforce the budget there too.
-- The limiter **fails open**: no Redis, a timeout, an open circuit breaker — the
-  sign-in still works.
+- The caller is the **socket address**, hashed with SHA-256 before it becomes a
+  key — the limiter never stores a readable IP.
+- `X-Forwarded-For` is ignored by default, because it is attacker-controlled
+  unless a proxy you run sets it. Behind a proxy, set
+  `RATELIMIT_TRUST_FORWARDED_FOR=true` and `RATELIMIT_FORWARDED_HOPS` to the
+  number of proxies in front; otherwise every caller shares one bucket.
+- **Redis trouble fails open**: a timeout, an error or an open circuit breaker
+  lets the sign-in through. Running without Redis is not trouble — the
+  in-process limiter still enforces the same budget, it just does not share it
+  across workers.
 - The event endpoints are deliberately not limited here. They are the product's
   hot path, and a bad limit would break real traffic; volumetric protection
   belongs at the gateway.

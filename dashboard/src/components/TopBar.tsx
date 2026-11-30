@@ -3,7 +3,7 @@ interface TopBarProps {
   sub: string;
   syncedLabel: string;
   loading: boolean;
-  connection: 'live' | 'degraded' | 'offline';
+  connection: 'connecting' | 'live' | 'degraded' | 'offline';
   onRefresh: () => void;
   onShortcuts: () => void;
   onMenu: () => void;
@@ -30,7 +30,16 @@ export function TopBar({
       <span className="sep" />
       <span className="sub">{sub}</span>
       <div className="right">
-        <span className={`pill ${connection}`} title={connection === 'live' ? 'All endpoints answering' : 'Some or all endpoints are not answering'}>
+        <span
+          className={`pill ${connection}`}
+          title={
+            connection === 'connecting'
+              ? 'Waiting for the first poll'
+              : connection === 'live'
+                ? 'All console endpoints answering'
+                : 'Some or all console endpoints are not answering'
+          }
+        >
           <i className={loading ? 'busy' : ''} />
           {connection}
         </span>

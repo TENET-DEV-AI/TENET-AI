@@ -121,7 +121,7 @@ export default function App() {
     threat_distribution: { malicious: 0, suspicious: 0, benign: 0 },
   });
   const [loading, setLoading] = useState(false);
-  const [connection, setConnection] = useState<'live' | 'degraded' | 'offline'>('live');
+  const [connection, setConnection] = useState<'connecting' | 'live' | 'degraded' | 'offline'>('connecting');
   const [lastSync, setLastSync] = useState<Date | null>(null);
   const [health, setHealth] = useState({ ingest: false, analyzer: false });
   const [filters, setFilters] = useState<FilterState>(filtersFromURL);
@@ -192,11 +192,13 @@ export default function App() {
         });
       }
       if (statsRes.status === 'fulfilled') setStats(prev => statsRes.value.data || prev);
-      const answered = [eventsRes, statsRes, ingestHealth, analyzerHealth].filter(
-        result => result.status === 'fulfilled',
-      ).length;
+      // The analyzer is polled for the health panel, but the browser is usually
+      // cross-origin to it and its CORS may refuse the console — so it does not
+      // decide whether the console itself is reachable.
+      const consoleChecks = [eventsRes, statsRes, ingestHealth];
+      const answered = consoleChecks.filter(result => result.status === 'fulfilled').length;
       const reachable = answered > 0;
-      setConnection(answered === 4 ? 'live' : answered > 0 ? 'degraded' : 'offline');
+      setConnection(answered === consoleChecks.length ? 'live' : answered > 0 ? 'degraded' : 'offline');
       setHealth({
         ingest: ingestHealth.status === 'fulfilled' && ingestHealth.value.status === 200,
         analyzer: analyzerHealth.status === 'fulfilled' && analyzerHealth.value.status === 200,

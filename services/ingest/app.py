@@ -24,6 +24,7 @@ from typing import Any, Optional
 import redis.asyncio as redis
 from fastapi import FastAPI, Header, HTTPException, Query, Request, Response, Security
 from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.responses import JSONResponse
 from fastapi.security import APIKeyHeader
 
@@ -51,6 +52,10 @@ _ENV_DEFAULTS = {
     "CB_FAILURE_THRESHOLD": 3,
     "CB_RECOVERY_TIMEOUT_S": 30.0,
     "CB_HALF_OPEN_MAX_CALLS": 1,
+    "SIGNIN_RATE_LIMIT": 30,
+    "SIGNIN_RATE_WINDOW_SECONDS": 3600,
+    "RATELIMIT_TRUST_FORWARDED_FOR": 0,
+    "RATELIMIT_FORWARDED_HOPS": 1,
 }
 _ENV_TYPES = {
     "REDIS_PORT": port,
@@ -59,7 +64,15 @@ _ENV_TYPES = {
     "CB_FAILURE_THRESHOLD": positive_int,
     "CB_RECOVERY_TIMEOUT_S": positive_float,
     "CB_HALF_OPEN_MAX_CALLS": positive_int,
+    "SIGNIN_RATE_LIMIT": positive_int,
+    "SIGNIN_RATE_WINDOW_SECONDS": positive_int,
+    "RATELIMIT_FORWARDED_HOPS": positive_int,
 }
+
+SIGNIN_RATE_LIMIT = _ENV_DEFAULTS["SIGNIN_RATE_LIMIT"]
+SIGNIN_RATE_WINDOW_SECONDS = _ENV_DEFAULTS["SIGNIN_RATE_WINDOW_SECONDS"]
+RATELIMIT_TRUST_FORWARDED_FOR = _ENV_DEFAULTS["RATELIMIT_TRUST_FORWARDED_FOR"]
+RATELIMIT_FORWARDED_HOPS = _ENV_DEFAULTS["RATELIMIT_FORWARDED_HOPS"]
 
 REDIS_HOST = _ENV_DEFAULTS["REDIS_HOST"]
 REDIS_PORT = _ENV_DEFAULTS["REDIS_PORT"]
@@ -161,6 +174,14 @@ api_key_scheme = APIKeyHeader(
 )
 
 app.add_middleware(PrometheusMiddleware)
+# Kept so the error handlers below can answer with the same headers the
+# middleware would have added — a browser cannot read a 500 it is not allowed to.
+_CORS_ORIGINS: list[str] = [
+    origin.strip()
+    for origin in os.getenv("CORS_ORIGINS", "http://localhost:5174").split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,
@@ -258,16 +279,31 @@ async def redis_call(coro):
 
 # Sign-in log: who opened the console. Separate module so this file stays about
 # events; the router borrows our Redis plumbing and auth.
+def _error_response(request: Request, status_code: int, detail) -> JSONResponse:
+    """Every error leaves the same way: detail, correlation id, CORS."""
+    response = JSONResponse(
+        status_code=status_code,
+        content={"detail": detail, "correlation_id": correlation_id_var.get()},
+    )
+    origin = request.headers.get("origin")
+    if origin and origin in _CORS_ORIGINS:
+        response.headers["Access-Control-Allow-Origin"] = origin
+        response.headers["Vary"] = "Origin"
+    return response
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error_handler(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+    response = _error_response(request, exc.status_code, exc.detail)
+    for header, value in (exc.headers or {}).items():
+        response.headers[header] = value
+    return response
+
+
 @app.exception_handler(RequestValidationError)
 async def validation_error_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
     """Keep FastAPI's detail list, but add the correlation id the logs use."""
-    return JSONResponse(
-        status_code=422,
-        content={
-            "detail": exc.errors(),
-            "correlation_id": correlation_id_var.get(),
-        },
-    )
+    return _error_response(request, 422, exc.errors())
 
 
 @app.exception_handler(Exception)
@@ -279,13 +315,7 @@ async def unhandled_error_handler(request: Request, exc: Exception) -> JSONRespo
     """
     correlation_id = correlation_id_var.get()
     logger.exception("Unhandled error on %s %s [%s]: %s", request.method, request.url.path, correlation_id, exc)
-    return JSONResponse(
-        status_code=500,
-        content={
-            "detail": "Internal server error",
-            "correlation_id": correlation_id,
-        },
-    )
+    return _error_response(request, 500, "Internal server error")
 
 
 app.include_router(
@@ -294,6 +324,10 @@ app.include_router(
         redis_call=redis_call,
         security=security,
         api_key_scheme=api_key_scheme,
+        signin_rate_limit=SIGNIN_RATE_LIMIT,
+        signin_rate_window_seconds=SIGNIN_RATE_WINDOW_SECONDS,
+        trust_forwarded_for=bool(RATELIMIT_TRUST_FORWARDED_FOR),
+        forwarded_hops=RATELIMIT_FORWARDED_HOPS,
     )
 )
 
@@ -306,6 +340,8 @@ def load_config() -> None:
     """
     global REDIS_HOST, REDIS_PORT, REDIS_TIMEOUT_S, API_HOST, API_PORT
     global CB_FAILURE_THRESHOLD, CB_RECOVERY_TIMEOUT_S, CB_HALF_OPEN_MAX_CALLS
+    global SIGNIN_RATE_LIMIT, SIGNIN_RATE_WINDOW_SECONDS
+    global RATELIMIT_TRUST_FORWARDED_FOR, RATELIMIT_FORWARDED_HOPS
 
     config = validate_env_vars([], optional_vars=_ENV_DEFAULTS, types=_ENV_TYPES)
 

@@ -135,7 +135,8 @@ test.describe('Site furniture', () => {
     expect(response.status()).toBe(200);
 
     await page.goto(`${LANDING_URL}/404.html`);
-    await expect(page.locator('h2')).toContainText('Nothing in');
+    // The page's one top-level heading, which is also what screen readers announce.
+    await expect(page.locator('.notfound h1')).toContainText('Nothing in');
     await expect(page.locator('.notfound a[href="/"]')).toBeVisible();
   });
 });

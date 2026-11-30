@@ -185,20 +185,27 @@ def build_router(
     redis_call: Callable[[Any], Any],
     security: Any,
     api_key_scheme: Any,
+    signin_rate_limit: int = 30,
+    signin_rate_window_seconds: int = 3600,
+    trust_forwarded_for: bool = False,
+    forwarded_hops: int = 1,
 ) -> APIRouter:
     """Wires the sign-in log onto the ingest app's auth and Redis plumbing."""
     router = APIRouter(prefix="/v1/signins", tags=["Sign-ins"])
     memory = MemoryStore()
 
-    # Anyone can reach a sign-in endpoint before they are anyone, so it gets a
-    # per-IP budget. 30 an hour is far above a human signing in and far below a
-    # script filling the log.
+    # A console can record a sign-in before its analyst has any standing with the
+    # API, so the write gets a per-caller budget: 30 an hour is far above a human
+    # signing in and far below a script filling the log. Values are validated at
+    # startup and passed in, never read from the environment here.
     limit_signin = build_limiter(
         scope="signin",
         redis_getter=redis_getter,
         redis_call=redis_call,
-        limit=int(os.getenv("SIGNIN_RATE_LIMIT", "30")),
-        window_seconds=int(os.getenv("SIGNIN_RATE_WINDOW_SECONDS", "3600")),
+        limit=signin_rate_limit,
+        window_seconds=signin_rate_window_seconds,
+        trust_forwarded_for=trust_forwarded_for,
+        forwarded_hops=forwarded_hops,
     )
 
     async def store() -> tuple[RedisStore | MemoryStore, str]:

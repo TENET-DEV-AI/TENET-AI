@@ -7,6 +7,8 @@ interface ImportMetaEnv {
   readonly VITE_GOOGLE_CLIENT_ID?: string;
   /** "true" enables the credential form in a production build. Leave unset unless the API checks passwords. */
   readonly VITE_ALLOW_PASSWORD_AUTH?: string;
+  /** Where the sign-in notice's "what we keep" link goes. Defaults to the project notice. */
+  readonly VITE_PRIVACY_URL?: string;
 }
 
 interface ImportMeta {

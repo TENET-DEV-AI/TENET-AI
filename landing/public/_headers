@@ -1,12 +1,14 @@
 # Static-host headers (Netlify, Cloudflare Pages, and anything that reads _headers).
 # The landing is a static document with one module: no third-party script, no
-# framing, no MIME sniffing.
+# framing, no MIME sniffing. `script-src 'self'` only — the colour-scheme
+# bootstrap lives in /theme.js precisely so no inline script is needed. Style
+# still allows inline, because the markup uses style attributes for layout.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
 
 # Immutable assets carry a hash in the filename.
 /assets/*

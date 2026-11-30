@@ -5,6 +5,7 @@ interface Props {
 }
 
 interface State {
+  hasError: boolean;
   error: Error | null;
 }
 
@@ -14,10 +15,11 @@ interface State {
  * with the component stack so a bug report has something to go on.
  */
 export class ErrorBoundary extends Component<Props, State> {
-  state: State = { error: null };
+  state: State = { hasError: false, error: null };
 
-  static getDerivedStateFromError(error: Error): State {
-    return { error };
+  static getDerivedStateFromError(error: unknown): State {
+    // An explicit flag, because a thrown value can be falsy ("" / 0 / null).
+    return { hasError: true, error: error instanceof Error ? error : new Error(String(error)) };
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
@@ -25,8 +27,8 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   render() {
-    const { error } = this.state;
-    if (!error) return this.props.children;
+    const { hasError, error } = this.state;
+    if (!hasError) return this.props.children;
 
     return (
       <div className="auth">
@@ -50,14 +52,14 @@ export class ErrorBoundary extends Component<Props, State> {
               <em>stopped.</em>
             </h2>
             <p>
-              Something threw while drawing this view. Your data is on the server, not in this tab — reloading
-              picks up where the last poll left off.
+              Something threw while drawing this view. Nothing was lost — the console reads from the API on
+              every poll, so a reload starts clean.
             </p>
           </div>
 
           <ul>
-            <li>Nothing was written to the API</li>
             <li>Reload is safe</li>
+            <li>The API was not asked to change anything</li>
             <li>Report it with the message below</li>
           </ul>
         </div>
@@ -73,7 +75,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </div>
 
             <div className="err" role="alert">
-              <span>{error.message || 'Unknown error'}</span>
+              <span>{error?.message || 'Unknown error'}</span>
             </div>
 
             <button className="btn" type="button" onClick={() => window.location.reload()}>
