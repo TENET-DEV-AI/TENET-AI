@@ -11,7 +11,7 @@ repository (docker compose up -d).
 
 from importlib.metadata import PackageNotFoundError, version
 
-from .client import TenetSecurityPlugin, TenetPluginError
+from .client import TenetPluginError, TenetSecurityPlugin
 
 try:
     __version__ = version("tenet-firewall")

@@ -71,7 +71,14 @@ class TestMemoryStore:
         old_day = (today - timedelta(days=30)).strftime("%Y-%m-%d")
 
         await store.append(
-            {"email": "old@tenet.ai", "provider": "google", "day": old_day, "at": old_day, "role": None, "org_domain": None}
+            {
+                "email": "old@tenet.ai",
+                "provider": "google",
+                "day": old_day,
+                "at": old_day,
+                "role": None,
+                "org_domain": None,
+            }
         )
         await store.append(
             {
@@ -97,7 +104,14 @@ class TestMemoryStore:
         day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         for index in range(20):
             await store.append(
-                {"email": f"user{index}@tenet.ai", "provider": "google", "day": day, "at": day, "role": None, "org_domain": None}
+                {
+                    "email": f"user{index}@tenet.ai",
+                    "provider": "google",
+                    "day": day,
+                    "at": day,
+                    "role": None,
+                    "org_domain": None,
+                }
             )
         stats = await store.stats(days=1)
         assert stats.total == 20

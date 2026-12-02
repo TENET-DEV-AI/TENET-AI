@@ -55,7 +55,12 @@ def _normalise_email(raw: str) -> str:
 
 
 class SignInRequest(BaseModel):
-    email: str = Field(..., min_length=3, max_length=254, description="Analyst email, as issued by the identity provider")
+    email: str = Field(
+        ...,
+        min_length=3,
+        max_length=254,
+        description="Analyst email, as issued by the identity provider",
+    )
     provider: Literal["google", "password"] = Field("google", description="How the analyst signed in")
     role: Optional[str] = Field(None, max_length=80, description="Role the console opened with")
     org_domain: Optional[str] = Field(None, max_length=120, description="Workspace domain, when known")

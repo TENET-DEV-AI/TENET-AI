@@ -12,7 +12,6 @@ Production hardening:
 
 import asyncio
 import json
-import logging
 import os
 import signal
 import time
@@ -22,21 +21,20 @@ from enum import Enum
 from typing import Any, Optional
 
 import redis.asyncio as redis
-from fastapi import FastAPI, Header, HTTPException, Query, Request, Response, Security
+from fastapi import FastAPI, HTTPException, Query, Request, Security
 from fastapi.exceptions import RequestValidationError
-from starlette.exceptions import HTTPException as StarletteHTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.security import APIKeyHeader
-
-from services.security import SecurityManager
-from services.utils.metrics import PrometheusMiddleware, increment_detection
 from prometheus_client import make_asgi_app
-from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from services.utils.logging_config import setup_logging, correlation_id_var
 from services.ingest.signins import build_router as build_signin_router
+from services.security import SecurityManager
 from services.utils.env_validator import port, positive_float, positive_int, validate_env_vars
+from services.utils.logging_config import correlation_id_var, setup_logging
+from services.utils.metrics import PrometheusMiddleware, increment_detection
 
 logger = setup_logging(__name__)
 
@@ -173,7 +171,7 @@ app = FastAPI(
 
 # API Key Security Scheme for OpenAPI Docs
 api_key_scheme = APIKeyHeader(
-    name="X-API-Key", 
+    name="X-API-Key",
     description="Enter your TENET AI API key to authenticate requests.",
     auto_error=False
 )
@@ -430,7 +428,7 @@ async def _redis_reconnect_loop() -> None:
 
 
 @app.get(
-    "/health", 
+    "/health",
     response_model=HealthResponse,
     tags=["System"],
     summary="Service Health Check",
@@ -450,7 +448,7 @@ async def health_check() -> HealthResponse:
 
 
 @app.post(
-    "/v1/events/llm", 
+    "/v1/events/llm",
     response_model=LLMEventResponse,
     tags=["Events"],
     summary="Ingest LLM Event",
@@ -469,7 +467,7 @@ async def ingest_llm_event(request: LLMEventRequest, x_api_key: Optional[str] = 
     event_id = str(uuid.uuid4())
     timestamp = datetime.utcnow().isoformat()
     blocked, risk_score, verdict, threat_type = quick_heuristic_check(request.prompt)
-    
+
     increment_detection(service="ingest", threat_type=threat_type, verdict=verdict)
 
     event_payload = {
@@ -622,7 +620,7 @@ async def list_events(
 
 
 @app.get(
-    "/v1/events/{event_id}", 
+    "/v1/events/{event_id}",
     response_model=EventDetailResponse,
     tags=["Events"],
     summary="Get Event Details",
@@ -716,7 +714,7 @@ async def get_stats(x_api_key: Optional[str] = Security(api_key_scheme)):
     }
 )
 async def circuit_status(x_api_key: Optional[str] = Security(api_key_scheme)):
-    auth = await security.require_auth(x_api_key, required_permission="read")
+    await security.require_auth(x_api_key, required_permission="read")
     return {
         "name": redis_cb.name,
         "state": redis_cb.state.value,
