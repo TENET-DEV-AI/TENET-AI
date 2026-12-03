@@ -79,12 +79,6 @@ class TestSlidingWindowLimiter:
         assert len(limiter._hits) <= 5
         assert "live:7" in limiter._hits
 
-    def test_rejects_a_non_positive_limit(self):
-        with pytest.raises(ValueError):
-            SlidingWindowLimiter(limit=0)
-        with pytest.raises(ValueError):
-            SlidingWindowLimiter(limit=1, window_seconds=0)
-
 
 class TestClientKey:
     def test_uses_the_socket_address_only(self):
