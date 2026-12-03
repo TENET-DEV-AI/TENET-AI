@@ -23,8 +23,10 @@ One JSON record per sign-in:
 **Nothing else.** No IP address, no user agent, no prompt or event content, no
 cookies, no device fingerprint.
 
-The rate limiter keeps its own counters, keyed by a SHA-256 hash of the caller's
-address — enough to count, not enough to identify.
+The rate limiter keeps its own counters, keyed by an **HMAC-SHA256** of the
+caller's address with a server-side secret (`RATELIMIT_SECRET`). A plain hash of
+an IPv4 address is reversible by enumeration; a keyed one is not. Set the secret
+on every worker so a caller keeps one bucket across restarts.
 
 Redis keys, when Redis is available:
 
@@ -67,8 +69,8 @@ write therefore carries a per-caller budget: 30 records an hour by default
 (`SIGNIN_RATE_LIMIT`, `SIGNIN_RATE_WINDOW_SECONDS`, both validated at startup).
 Over budget it answers `429` with `Retry-After`.
 
-- The caller is the **socket address**, hashed with SHA-256 before it becomes a
-  key — the limiter never stores a readable IP.
+- The caller is the **socket address**, HMAC'd with `RATELIMIT_SECRET` before it
+  becomes a key — the limiter never stores anything that leads back to an address.
 - `X-Forwarded-For` is ignored by default, because it is attacker-controlled
   unless a proxy you run sets it. Behind a proxy, set
   `RATELIMIT_TRUST_FORWARDED_FOR=true` and `RATELIMIT_FORWARDED_HOPS` to the

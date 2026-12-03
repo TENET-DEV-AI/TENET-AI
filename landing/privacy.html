@@ -11,9 +11,6 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#0C0A09">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/styles/tenet.css">
 </head>
 <body>
@@ -39,7 +36,7 @@
 
     <div class="legal">
       <h3>The short version</h3>
-      <p>This website sets no tracking cookies, runs no analytics and loads no advertising. The console keeps a sign-in log — email, provider, role, time — so an operator can see who has access. Nothing else about you is recorded, here or in the console.</p>
+      <p>This website sets no tracking cookies, runs no analytics, loads no advertising and requests nothing from a third-party host. The console keeps a sign-in log — email, provider, role, time — so an operator can see who has access. Beyond that, the only data the software holds is what your own deployment chooses to intercept: the prompts your applications send.</p>
 
       <h3>If you only read the site</h3>
       <ul>
@@ -52,13 +49,13 @@
       <p>The console is a restricted surface, so every successful sign-in is appended to a log on the deployment that hosts it:</p>
       <dl>
         <dt>Recorded</dt>
-        <dd>Email address, sign-in provider (Google or credentials), the role the session opened with, the Workspace domain when Google supplies one, and the time.</dd>
+        <dd>Email address, sign-in provider (<code>google</code> or <code>password</code>), the role the session opened with, the Workspace domain when Google supplies one, and the time.</dd>
         <dt>Not recorded</dt>
-        <dd>IP address, user agent, device fingerprint, prompt or event content, and anything you do after signing in. The rate limiter that protects the sign-in endpoint keeps counters keyed by a hash of the caller's address — countable, not readable.</dd>
+        <dd>IP address, user agent, device fingerprint, prompt or event content, and anything you do after signing in. The rate limiter that protects the sign-in endpoint keeps counters keyed by a keyed hash of the caller's address — countable, not reversible.</dd>
         <dt>Why</dt>
         <dd>Access auditing — who can read intercepted traffic is a security question, and the log answers it. It is also what makes the seven-day count in the console possible.</dd>
         <dt>How long</dt>
-        <dd>The record is kept in the deployment's own storage. Operators are advised to keep 90 days and let it go; daily counters expire after 400 days. Nothing is sent to us.</dd>
+        <dd>The record is kept in the deployment's own storage. Nothing is sent to us. The daily counters expire after 400 days, but the log entries and the set of distinct accounts do not expire on their own — the operator has to trim them. 90 days is a sensible default.</dd>
         <dt>Turning it off</dt>
         <dd>The operator can set <code>SIGNIN_LOG_ENABLED=false</code>. The sign-in still works; nothing is recorded.</dd>
       </dl>
@@ -67,7 +64,7 @@
       <p>When you choose “Continue with Google”, the request goes to Google, and Google returns a signed token that tells the console who you are. We read the email, name and profile picture from that token. Google's handling of your account is governed by <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google's privacy policy</a>; we do not receive your password.</p>
 
       <h3>Fonts</h3>
-      <p>The pages load three typefaces from Google Fonts, which means Google receives the IP address of anyone who loads them. We would rather not depend on that: self-hosting the fonts is a known follow-up, and this paragraph will be removed when it ships.</p>
+      <p>The three typefaces are served from this site, not from a font network. Loading a page here makes no request to Google, so no third party sees your address.</p>
 
       <h3>Self-hosted deployments</h3>
       <p>TENET AI is software you run. When you host it, <strong>you</strong> are the controller of the data in your deployment — the sign-in log, the intercepted prompts, everything. This page describes what the software does by default; your operator's policy governs your data.</p>

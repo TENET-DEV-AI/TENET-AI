@@ -115,6 +115,7 @@ export default function App() {
   const [view, setView] = useState<View>('overview');
   const [mobileNav, setMobileNav] = useState(false);
   const [events, setEvents] = useState<SecurityEvent[]>(MOCK_EVENTS);
+  const [statsLive, setStatsLive] = useState(false);
   const [stats, setStats] = useState<Stats>({
     total_events: 0,
     blocked_count: 0,
@@ -191,7 +192,10 @@ export default function App() {
           });
         });
       }
-      if (statsRes.status === 'fulfilled') setStats(prev => statsRes.value.data || prev);
+      if (statsRes.status === 'fulfilled') {
+        setStats(prev => statsRes.value.data || prev);
+        setStatsLive(true);
+      }
       // The analyzer is polled for the health panel, but the browser is usually
       // cross-origin to it and its CORS may refuse the console — so it does not
       // decide whether the console itself is reachable.
@@ -469,6 +473,10 @@ export default function App() {
         return;
       }
       if (typing) return;
+      // ⌘/Ctrl+A, ⌘/Ctrl+F belong to the browser, not to the queue.
+      if ((event.metaKey || event.ctrlKey || event.altKey) && !(event.ctrlKey && event.key === 'k')) {
+        return;
+      }
       if (event.key === '?' || (event.key === '/' && event.shiftKey)) {
         event.preventDefault();
         setShortcutsOpen(prev => !prev);
@@ -598,7 +606,9 @@ export default function App() {
             <FeedView events={events} onOpenModal={setModalId} onSelect={openAlert} />
           )}
 
-          {view === 'health' && <HealthView health={health} stats={stats} events={events} />}
+          {view === 'health' && (
+            <HealthView health={health} stats={statsLive ? stats : null} events={events} />
+          )}
         </div>
       </div>
 

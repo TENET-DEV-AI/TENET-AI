@@ -45,19 +45,35 @@ export function isOpen(event: SecurityEvent): boolean {
   return event.blocked || event.verdict !== 'benign';
 }
 
+/**
+ * Parse an API timestamp.
+ *
+ * The ingest service writes `datetime.utcnow().isoformat() + "Z"` for some fields
+ * and naive ISO strings for others. `new Date('2026-12-02T15:04:05')` is read as
+ * *local* time by the browser, which puts a UTC stamp hours off for anyone east
+ * of UTC and makes fresh alerts look overdue. An offset-less string from this
+ * API is UTC, so say so explicitly.
+ */
+export function parseTimestamp(value: string | undefined | null): number {
+  if (!value) return NaN;
+  const trimmed = value.trim();
+  const hasZone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(trimmed);
+  return new Date(hasZone ? trimmed : `${trimmed}Z`).getTime();
+}
+
 /** Time since capture, live — what an analyst means by "how old is this". */
 export function captureAgeMinutes(event: SecurityEvent): number {
-  const ts = new Date(event.timestamp).getTime();
+  const ts = parseTimestamp(event.timestamp);
   if (Number.isNaN(ts)) return 0;
   return Math.max(0, Math.round((Date.now() - ts) / 60000));
 }
 
 /** Age that stops at resolution — the SLA clock, not the wall clock. */
 export function ageMinutes(event: SecurityEvent): number {
-  const ts = new Date(event.timestamp).getTime();
+  const ts = parseTimestamp(event.timestamp);
   if (Number.isNaN(ts)) return 0;
   // A resolved alert stops ageing: the clock should not keep running on it.
-  const closed = event.resolved_at ? new Date(event.resolved_at).getTime() : null;
+  const closed = event.resolved_at ? parseTimestamp(event.resolved_at) : null;
   const end = closed && !Number.isNaN(closed) ? closed : Date.now();
   return Math.max(0, Math.round((end - ts) / 60000));
 }
@@ -86,13 +102,13 @@ export function agoLabel(minutes: number): string {
 }
 
 export function clockLabel(timestamp: string): string {
-  const date = new Date(timestamp);
+  const date = new Date(parseTimestamp(timestamp));
   if (Number.isNaN(date.getTime())) return '—';
   return date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
 
 export function dateTimeLabel(timestamp: string): string {
-  const date = new Date(timestamp);
+  const date = new Date(parseTimestamp(timestamp));
   if (Number.isNaN(date.getTime())) return '—';
   return date.toLocaleString('en-GB', {
     day: '2-digit',

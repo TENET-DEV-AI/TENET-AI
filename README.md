@@ -53,12 +53,23 @@ pip install tenet-firewall
 ```
 
 ```python
+from openai import OpenAI
 from tenet_firewall import TenetSecurityPlugin
 
 guard = TenetSecurityPlugin(api_url="http://localhost:8000", api_key="...", fail_mode="closed")
-result = guard.secure_call(prompt=user_input, model="gpt-4", llm_callable=model)
-if result["status"] == "blocked":
-    return "Blocked"
+client = OpenAI()
+
+def answer(user_input: str) -> str:
+    result = guard.secure_call(
+        prompt=user_input,
+        model="gpt-4o-mini",
+        # Runs only when TENET lets the prompt through.
+        llm_callable=lambda **kwargs: client.chat.completions.create(**kwargs),
+        llm_kwargs={"model": "gpt-4o-mini", "messages": [{"role": "user", "content": user_input}]},
+    )
+    if result["status"] == "blocked":
+        return "Blocked by TENET."
+    return result["response"]
 ```
 
 The distribution ships the client only. Publishing is tag-driven: pushing a
@@ -103,8 +114,8 @@ A Google sign-in proves who someone is — not that they may read your events. T
 API is the gate: verify the ID token server-side and allowlist the accounts or
 Workspace domain.
 
-Each sign-in is appended to a small server-side log (email, provider, role, time
-— no IP, no prompts) and the console shows the seven-day count in System health.
+Each sign-in is appended to a small server-side log (email, provider, role,
+Workspace domain when Google supplies one, time — no IP, no prompts) and the console shows the seven-day count in System health.
 `SIGNIN_LOG_ENABLED=false` turns it off; see [docs/signin-log.md](docs/signin-log.md)
 for what it stores and the consent question before using it for outreach. Likewise, Vite inlines `VITE_API_KEY` into the browser bundle,
 so treat the dev console as a trusted-network tool and never deploy it with a
@@ -178,6 +189,10 @@ docs/            design system, testing, benchmarking, integrations
 ## Tests
 
 ```bash
+pip install -r requirements-dev.txt      # pytest, httpx, the test doubles
+npm install                              # root: @playwright/test
+npm --prefix dashboard install           # console deps, including vitest
+
 pytest tests/unit/                       # python unit tests
 npm --prefix dashboard test              # console unit tests (vitest)
 npx playwright test                      # e2e: landing + console

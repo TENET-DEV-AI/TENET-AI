@@ -19,7 +19,14 @@ Three consequences drive every decision:
 
 ## Tokens
 
-Defined once in `dashboard/src/styles/console.css` and `landing/src/styles/tenet.css`.
+**Two token files, one language.** `dashboard/src/styles/console.css` sets them
+for an ink ground; `landing/src/styles/tenet.css` sets the same names for a paper
+ground, and flips them for the dark theme. They are separate files with separate
+values on purpose — a warm black and a warm cream are not the same colour family
+— so a token change has to be made twice. Anything that is genuinely shared (type
+families, radii, the meaning of ember) is listed here and must not drift.
+
+Console (`console.css`):
 
 | Token | Value | Use |
 | --- | --- | --- |
@@ -28,16 +35,33 @@ Defined once in `dashboard/src/styles/console.css` and `landing/src/styles/tenet
 | `--ink-3` | `#1A1512` | Raised surfaces, hover |
 | `--ink-4` | `#221C18` | Pressed, selected, badges |
 | `--paper` | `#EFE9DD` | Primary text, logo on ink |
-| `--dim` | `rgba(239,233,221,.56)` | Secondary text |
-| `--faint` | `rgba(239,233,221,.34)` | Labels, axes, metadata |
+| `--dim` | `rgba(239,233,221,.62)` | Secondary text — 6.2:1 on ink |
+| `--faint` | `rgba(239,233,221,.52)` | Labels, axes, metadata — 4.9:1 on ink |
 | `--line` | `rgba(239,233,221,.10)` | Hairline borders |
-| `--ember` | `#E1593C` | Threat, blocked, primary action |
+| `--ember` | `#E1593C` | Threat, blocked, primary action — 5.4:1 on ink |
 | `--ember-2` | `#F0704F` | Ember on hover / on ink-2 |
 | `--amber` | `#D9A441` | Warning, flagged, SLA pressure |
-| sage | `#8FA68E` | Safe, allowed, resolved |
 
-Radii: `6px` controls, `9–10px` panels, `999px` pills. Borders are always `1px`
-hairlines — never 2px, never a shadow in place of a border.
+Landing (`tenet.css`, light theme):
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--bg` / `--paper` | `#EFE9DD` | Page ground |
+| `--fg` / `--ink` | `#14110F` | Text and rules — 15.6:1 on paper |
+| `--dim` | `rgba(20,17,15,.70)` | Secondary text |
+| `--faint` | `rgba(20,17,15,.62)` | Captions, legends |
+| `--ember` | `#BE3118` | Accent — 4.8:1 on paper, so it can carry small labels |
+| `--safe` | `#4C7A3C` | Allowed, resolved |
+
+Sage (`#7FA86A` console, `#4C7A3C` paper) means safe and nothing else. It is the
+only fourth hue, and it appears on status dots, not on type.
+
+Radii: `6px` controls, `9–10px` panels, `999px` pills.
+
+Borders are `1px` hairlines in running UI. Two deliberate exceptions: the
+letterpress stamp on the landing (`2.5px`, an ornament, not a border) and the
+console's selected queue row (`2px` left rule, a state marker). Shadows are used
+only for elevation on the sign-in card and the modal — never in place of a rule.
 
 ## Type
 
@@ -59,7 +83,7 @@ Rules:
 ## Layout
 
 - Console: `228px` rail + fluid main. Views stack at `12px` gutters.
-- Marketing: `1180px` max content width, 12-column grid, generous vertical rhythm (`§` numbered sections).
+- Marketing: `1420px` max content width (`--max`), `clamp(18px,5vw,72px)` gutters, 12-column grid, generous vertical rhythm (`§` numbered sections).
 - Panels: header (title + right-aligned mono label), body, optional footer action bar.
 - Every table row and list item is a hairline-separated rule, not a card.
 
@@ -80,13 +104,21 @@ Rules:
 ## Motion
 
 - Console: 140–180ms, `ease`, opacity/border/background only. No bounce, no scale on hover.
+- Structural slides are the documented exception: the mobile rail (`translateX`),
+  the detail drawer and the queue selection bar move because their job is to
+  show *where* something went, which a fade cannot do.
 - Marketing: one reveal per section (fade/wipe on intersection), 1400ms count-ups.
 - `prefers-reduced-motion` disables all of it in both surfaces.
 
 ## Accessibility
 
-- Body text on ink is `--paper` (≈13.9:1). Secondary text `--dim` (≈7.4:1) passes AA at 12px.
-- `--faint` (≈4.3:1) is used **only** for uppercase mono labels at 9–10px — decorative, duplicated by the adjacent value.
+- Body text on ink is `--paper` at **16.3:1**; `--dim` is **6.2:1** and `--faint` **4.9:1**.
+  All three clear AA at the sizes they are used, including 9px mono labels — which
+  is why `--faint` is 52% alpha rather than the 34% it started at.
+- On paper, `--fg` is **15.6:1**, `--dim` **7.4:1**, `--faint` **6.1:1**, and ember
+  `#BE3118` **4.8:1** so it can carry a small label without failing.
+- Measured with the WCAG relative-luminance formula against the surface each token
+  sits on; re-measure if a token moves.
 - Colour never carries meaning alone: verdict badges pair colour with a word, queue severity pairs the bar with a text label and an SLA string.
 - Focus is always visible: `:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px }`.
 - The console is keyboard-first: `j`/`k` move, `a` acknowledge, `f` false positive, `/` filter, `g` switch view, `?` shortcuts.

@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { CONSOLE_VERSION } from '../config';
 
 interface Props {
   children: ReactNode;
@@ -41,7 +42,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </svg>
             <div>
               <b style={{ fontFamily: 'var(--f-display)', fontSize: 17, display: 'block', lineHeight: 1.1 }}>TENET AI</b>
-              <span className="lbl">console · 0.2.0</span>
+              <span className="lbl">console · {CONSOLE_VERSION}</span>
             </div>
           </div>
 

@@ -96,7 +96,7 @@ function hourlyBucketKey(d: Date): string {
 }
 
 export function parseEventTimestamp(timestamp: string): Date | null {
-  const ts = new Date(timestamp);
+  const ts = new Date(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(timestamp.trim()) ? timestamp : `${timestamp.trim()}Z`);
   return Number.isNaN(ts.getTime()) ? null : ts;
 }
 

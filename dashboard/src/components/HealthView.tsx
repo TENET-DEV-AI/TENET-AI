@@ -4,12 +4,14 @@ import { SignInPanel } from './SignInPanel';
 
 interface HealthViewProps {
   health: { ingest: boolean; analyzer: boolean };
-  stats: Stats;
+  /** null when `/v1/stats` could not be read — zeros would be a lie. */
+  stats: Stats | null;
   events: SecurityEvent[];
 }
 
 export function HealthView({ health, stats, events }: HealthViewProps) {
-  const blocked = events.filter(e => e.blocked).length;
+  // One source per number: the server stats when they exist, the loaded events otherwise.
+  const blocked = stats ? stats.blocked_count : events.filter(e => e.blocked).length;
   const models = [...new Set(events.map(e => e.model))];
   const sources = [...new Set(events.map(e => e.source_type))];
 
@@ -38,20 +40,26 @@ export function HealthView({ health, stats, events }: HealthViewProps) {
         <section className="panel">
           <div className="hd">
             <h2>Pipeline facts</h2>
-            <span className="lbl">from the event buffer</span>
+            <span className="lbl">{stats ? 'from the ingest stats' : 'stats unavailable'}</span>
           </div>
           <div className="bd">
+            {!stats && (
+              <p className="hint" style={{ marginBottom: 12 }}>
+                <code>/v1/stats</code> did not answer, so these counts would be invented. Showing the
+                loaded events instead.
+              </p>
+            )}
             <dl className="kv">
               <dt>Total events</dt>
-              <dd>{stats.total_events.toLocaleString()}</dd>
+              <dd>{(stats ? stats.total_events : events.length).toLocaleString()}</dd>
               <dt>Blocked</dt>
-              <dd>{stats.blocked_count.toLocaleString()}</dd>
+              <dd>{blocked.toLocaleString()}</dd>
               <dt>Malicious</dt>
-              <dd>{stats.threat_distribution.malicious.toLocaleString()}</dd>
+              <dd>{(stats ? stats.threat_distribution.malicious : events.filter(e => e.verdict === 'malicious').length).toLocaleString()}</dd>
               <dt>Suspicious</dt>
-              <dd>{stats.threat_distribution.suspicious.toLocaleString()}</dd>
+              <dd>{(stats ? stats.threat_distribution.suspicious : events.filter(e => e.verdict === 'suspicious').length).toLocaleString()}</dd>
               <dt>Benign</dt>
-              <dd>{stats.threat_distribution.benign.toLocaleString()}</dd>
+              <dd>{(stats ? stats.threat_distribution.benign : events.filter(e => e.verdict === 'benign').length).toLocaleString()}</dd>
               <dt>Models seen</dt>
               <dd>{models.length ? models.join(' · ') : '—'}</dd>
               <dt>Sources</dt>
@@ -71,10 +79,9 @@ export function HealthView({ health, stats, events }: HealthViewProps) {
           </div>
           <div className="bd">
             <p className="hint" style={{ lineHeight: 1.75 }}>
-              The console is restricted, so every successful sign-in is appended to a server-side
-              log: email, provider, role and time — nothing else, no IP and no prompt content.
-              It gives you a count of who uses the console without a third-party script in the
-              browser.
+              The console is restricted, so a successful sign-in is appended to a server-side log:
+              email, provider, role and time — no IP, no prompt content. Writes are best-effort and
+              rate-limited, so treat the count as a floor rather than an audit of every attempt.
             </p>
             <p className="hint" style={{ marginTop: 10, lineHeight: 1.75 }}>
               Switch it off with <code>SIGNIN_LOG_ENABLED=false</code> on the ingest service. If you

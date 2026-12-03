@@ -185,14 +185,7 @@ export function TriageView(props: TriageViewProps) {
                   className={`qitem${selected?.event_id === event.event_id ? ' sel' : ''}${status === 'resolved' ? ' done' : ''}`}
                   data-event-id={event.event_id}
                   onClick={() => onSelect(event.event_id)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={e => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      onSelect(event.event_id);
-                    }
-                  }}
+                  aria-current={selected?.event_id === event.event_id ? 'true' : undefined}
                 >
                   <span className={`sev sev-${sev}`} aria-hidden="true" />
                   <span className={`chk${selected?.event_id === event.event_id ? ' on' : ''}`} aria-hidden="true">

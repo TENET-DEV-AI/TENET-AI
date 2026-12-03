@@ -1,4 +1,5 @@
 import type { View } from '../App';
+import { CONSOLE_VERSION } from '../config';
 
 interface RailProps {
   view: View;
@@ -50,108 +51,79 @@ export function Rail({
         </svg>
         <div>
           <b>TENET AI</b>
-          <span>console · 0.2.0</span>
+          <span>console · {CONSOLE_VERSION}</span>
         </div>
       </div>
 
       <nav className="nav">
         <span className="lbl g">Monitor</span>
-        <a
-          href="#overview"
+        <button
+          type="button"
           className={view === 'overview' ? 'on' : ''}
-          onClick={e => {
-            e.preventDefault();
-            go('overview');
-          }}
+          aria-current={view === 'overview' ? 'page' : undefined}
+          onClick={() => go('overview')}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
             <path d="M3 13h4l2 6 4-14 2 8h6" />
           </svg>
           Overview
-        </a>
-        <a
-          href="#triage"
+        </button>
+        <button
+          type="button"
           className={view === 'triage' ? 'on' : ''}
-          onClick={e => {
-            e.preventDefault();
-            go('triage');
-          }}
+          aria-current={view === 'triage' ? 'page' : undefined}
+          onClick={() => go('triage')}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
             <path d="M4 6h16M4 12h16M4 18h10" />
           </svg>
           Triage queue
           {openCount > 0 && <span className="n">{openCount}</span>}
-        </a>
-        <a
-          href="#feed"
+        </button>
+        <button
+          type="button"
           className={view === 'feed' ? 'on' : ''}
-          onClick={e => {
-            e.preventDefault();
-            go('feed');
-          }}
+          aria-current={view === 'feed' ? 'page' : undefined}
+          onClick={() => go('feed')}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
             <path d="M12 3v18M5 8l7-5 7 5" />
           </svg>
           Alert feed
           <span className="n">{totalCount}</span>
-        </a>
-        <a
-          href="#health"
+        </button>
+        <button
+          type="button"
           className={view === 'health' ? 'on' : ''}
-          onClick={e => {
-            e.preventDefault();
-            go('health');
-          }}
+          aria-current={view === 'health' ? 'page' : undefined}
+          onClick={() => go('health')}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
             <path d="M3 12h4l2-5 3 10 2-5h7" />
           </svg>
           System health
-        </a>
+        </button>
 
         <span className="lbl g">Tune</span>
-        <a
-          href="#rules"
-          className="disabled"
-          aria-disabled="true"
-          tabIndex={-1}
-          onClick={e => e.preventDefault()}
-          title="Rule editor — not in this build"
-        >
+        <span className="disabled" aria-disabled="true" title="Rule editor — not in this build">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
             <path d="M4 6h16M4 12h16M4 18h16" />
           </svg>
           Rules
-        </a>
-        <a
-          href="#policy"
-          className="disabled"
-          aria-disabled="true"
-          tabIndex={-1}
-          onClick={e => e.preventDefault()}
-          title="Policy editor — not in this build"
-        >
+        </span>
+        <span className="disabled" aria-disabled="true" title="Policy editor — not in this build">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
             <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
           </svg>
           Policy
-        </a>
-        <a
-          href="#audit"
-          className="disabled"
-          aria-disabled="true"
-          tabIndex={-1}
-          onClick={e => e.preventDefault()}
-          title="Audit log — not in this build"
-        >
+        </span>
+        <span className="disabled" aria-disabled="true" title="Audit log — not in this build">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
             <path d="M4 4h16v16H4z" />
             <path d="M8 9h8M8 13h5" />
           </svg>
           Audit log
-        </a>
+        </span>
       </nav>
 
       <div className="foot">

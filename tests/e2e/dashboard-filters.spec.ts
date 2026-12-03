@@ -18,7 +18,7 @@ test.describe('SOC Console Filtering and Search E2E Suite', () => {
     await page.reload();
     await page.waitForLoadState('domcontentloaded');
 
-    await page.locator('.rail .nav a').filter({ hasText: 'Triage queue' }).click();
+    await page.locator('.rail .nav button').filter({ hasText: 'Triage queue' }).click();
     await expect(page.locator('.qlist')).toBeVisible();
   });
 

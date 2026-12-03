@@ -11,10 +11,16 @@ anything visual.
 
 ```bash
 npm install
-# the console sends this key to the ingest API — use the same value as API_KEY in ../.env
+# The console sends this key to the ingest API — same value as API_KEY in ../.env.
 API_KEY=$(sed -n 's/^API_KEY=//p' ../.env); printf 'VITE_API_KEY=%s\n' "$API_KEY" >> .env.local
 npm run dev          # http://localhost:5174
 ```
+
+> **Vite inlines `VITE_API_KEY` into the browser bundle.** Anyone who can load the
+> page can read the key. This is a trusted-network, local-development setup — do
+> not put a production key in a build you host on the internet. The path out is
+> per-user tokens: the API verifies the analyst's ID token and stops trusting a
+> shared key.
 
 ## Sign-in
 
@@ -26,9 +32,13 @@ printf 'VITE_GOOGLE_CLIENT_ID=%s\n' '<id>.apps.googleusercontent.com' >> .env.lo
 ```
 
 Authorised JavaScript origins must include `http://localhost:5174` for dev and
-your console origin in production. Without the variable the console falls back
-to the local credential form (`analyst@tenet.ai` / `password123`), which is what
-the e2e suite uses.
+your console origin in production.
+
+The credential form is a **development** path. `analyst@tenet.ai` / `password123`
+only exists when `import.meta.env.DEV` is true, which is what the e2e suite runs
+against. In a production build without `VITE_ALLOW_PASSWORD_AUTH=true` the fields
+render disabled and say why; with neither Google nor that flag the card reports
+that no sign-in method is configured rather than offering a form that cannot work.
 
 The console decodes the ID token to greet the analyst; **the API must verify the
 token server-side and decide who may read events.** A Google account is proof of

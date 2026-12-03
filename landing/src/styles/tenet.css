@@ -1,3 +1,20 @@
+/* Self-hosted typefaces — the same three families, served from this origin.
+   No request leaves the page for a font, which keeps first paint off a
+   third-party host and keeps the privacy notice short. Archivo and Fraunces are
+   variable, so one file covers each family's weight range. */
+@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-display:swap;
+  src:url('/fonts/archivo.woff2') format('woff2')}
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:100 900;font-display:swap;
+  src:url('/fonts/fraunces.woff2') format('woff2')}
+@font-face{font-family:'Fraunces';font-style:italic;font-weight:100 900;font-display:swap;
+  src:url('/fonts/fraunces-italic.woff2') format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:300;font-display:swap;
+  src:url('/fonts/plexmono-300.woff2') format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;
+  src:url('/fonts/plexmono-400.woff2') format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;
+  src:url('/fonts/plexmono-500.woff2') format('woff2')}
+
 
 /* =========================================================================
    TENET AI — "field manual"
@@ -17,12 +34,12 @@
   --paper:var(--bg); --paper-2:var(--bg-2); --paper-3:var(--bg-3);
   --ink:var(--fg); --ink-2:var(--fg-2); --ink-3:var(--fg-3);
 
-  --ember:#C8341A; --ember-2:#E1593C;
+  --ember:#BE3118; --ember-2:#E1593C;
   --safe:#4C7A3C; --safe-2:#6E9C58;
 
   --text:rgba(20,17,15,.86);
-  --dim:rgba(20,17,15,.58);
-  --faint:rgba(20,17,15,.40);
+  --dim:rgba(20,17,15,.70);
+  --faint:rgba(20,17,15,.62);
   --rule:rgba(20,17,15,.22);
   --rule-soft:rgba(20,17,15,.12);
   --tint:rgba(20,17,15,.035);
@@ -31,6 +48,7 @@
   /* plates stay dark in both themes */
   --plate:#14110F; --plate-fg:#EFE9DD;
   --plate-rule:rgba(239,233,221,.18);
+  --plate-safe:#B7C9A0;
   --plate-dim:rgba(239,233,221,.45);
 
   --field:rgba(255,255,255,.46);
@@ -196,7 +214,7 @@ h1.title .dot{color:var(--ember)}
 .spec-row .i{color:rgba(239,233,221,.3);font-size:9.5px}
 .spec-row .k{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(239,233,221,.45)}
 .spec-row .p{color:var(--plate-fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.spec-row .p .m{background:rgba(200,52,26,.22);color:#F0A48F;padding:1px 2px;border-bottom:1px solid var(--ember)}
+.spec-row .p .m{background:rgba(200,52,26,.22);color:var(--ember-2);padding:1px 2px;border-bottom:1px solid var(--ember)}
 .spec-row .s{font-size:9.5px;text-align:right;color:var(--ember-2)}
 @media(max-width:900px){
   .specimens .wrap{grid-template-columns:1fr}
@@ -293,7 +311,7 @@ h1.title .dot{color:var(--ember)}
     letter-spacing:.14em;text-transform:uppercase;color:var(--plate-dim);margin-bottom:12px}
   .dk-hd .sp{flex:1}
   .dk-pay{font-family:var(--f-mono);font-size:11.5px;line-height:1.9;color:rgba(239,233,221,.86)}
-  .dk-pay em{font-style:normal;background:rgba(200,52,26,.22);color:#F0A48F;border-bottom:1px solid var(--ember)}
+  .dk-pay em{font-style:normal;background:rgba(200,52,26,.22);color:var(--ember-2);border-bottom:1px solid var(--ember)}
   .dk-meta{margin-top:14px;padding-top:10px;border-top:1px solid var(--plate-rule);
     font-family:var(--f-mono);font-size:8.5px;letter-spacing:.06em;color:var(--plate-dim)}
   .dk-steps{list-style:none;margin:0;padding:0}
@@ -430,9 +448,9 @@ tbody tr.total td.us{color:var(--ember)}
 .darkplate .hd .sp{flex:1}
 .darkplate .hd .cpy{color:var(--plate-fg);border-bottom:1px solid rgba(239,233,221,.3);cursor:pointer;letter-spacing:.14em}
 .darkplate pre{margin:0;padding:16px 15px;overflow-x:auto;font-family:var(--f-mono);font-size:11.5px;line-height:1.95;color:rgba(239,233,221,.8)}
-.darkplate .kw{color:#E8A18F}
+.darkplate .kw{color:var(--ember-2)}
 .darkplate .fn{color:#EFE9DD}
-.darkplate .st{color:#B7C9A0}
+.darkplate .st{color:var(--plate-safe)}
 .darkplate .cm{color:rgba(239,233,221,.34)}
 .darkplate .pr{color:var(--ember-2)}
 @media(max-width:900px){.install{grid-template-columns:1fr}}

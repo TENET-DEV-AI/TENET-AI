@@ -7,3 +7,9 @@ export const API_BASE = 'http://localhost:8000';
  * tool and never deploy it with a production key.
  */
 export const API_KEY = import.meta.env.VITE_API_KEY || '';
+
+/**
+ * Console build version, shown in the rail, the sign-in card and the error
+ * screen. Bump it in one place — package.json — and the three labels follow.
+ */
+export const CONSOLE_VERSION = import.meta.env.VITE_CONSOLE_VERSION || '0.2.0';

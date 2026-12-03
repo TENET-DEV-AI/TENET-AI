@@ -20,7 +20,10 @@ Two rules this module holds to:
 from __future__ import annotations
 
 import hashlib
+import hmac
 import logging
+import os
+import secrets
 import time
 from collections import defaultdict, deque
 from typing import Callable, Deque, Dict, Optional, Tuple
@@ -66,15 +69,24 @@ class SlidingWindowLimiter:
         return True, 0
 
     def _evict(self, now: float) -> None:
-        """Drop keys with no live hits.
+        """Keep the map bounded.
 
-        Eviction has to look at the newest timestamp: a bucket is dead once its
-        last hit falls outside the window, not when its deque is empty.
+        Two passes: first drop buckets whose newest hit is outside the window,
+        then — if the map is still over the cap because every caller is active —
+        drop the least recently seen buckets. Without the second pass a flood of
+        distinct addresses grows the map without bound.
         """
         if len(self._hits) <= MAX_TRACKED_KEYS:
             return
+
         for stale_key in [k for k, v in self._hits.items() if not v or now - v[-1] > self.window]:
             del self._hits[stale_key]
+
+        overflow = len(self._hits) - MAX_TRACKED_KEYS
+        if overflow > 0:
+            oldest = sorted(self._hits, key=lambda k: self._hits[k][-1] if self._hits[k] else 0)[:overflow]
+            for key in oldest:
+                del self._hits[key]
 
 
 class RedisLimiter:
@@ -123,16 +135,35 @@ class RedisLimiter:
         return True, 0
 
 
+def _limiter_secret() -> bytes:
+    """Key for the caller hash.
+
+    Set `RATELIMIT_SECRET` so the same address maps to the same bucket across
+    restarts and workers. Without it we mint a random per-process key: the hash
+    is still not reversible, but buckets reset on restart, which is a fair
+    trade for a limiter.
+    """
+    configured = os.getenv("RATELIMIT_SECRET")
+    if configured:
+        return configured.encode()
+    return _PROCESS_SECRET
+
+
+_PROCESS_SECRET = secrets.token_bytes(32)
+
+
 def client_key(
     request,
     scope: str,
     trust_forwarded_for: bool = False,
     forwarded_hops: int = 1,
 ) -> str:
-    """A stable, non-reversible key for one caller.
+    """A keyed hash of one caller — countable, not identifiable.
 
-    The address is hashed before it becomes a key, so the limiter's own storage
-    never holds a plain IP — which is what the privacy notice promises.
+    A plain SHA-256 of an IPv4 address is trivially reversible by enumeration
+    (2^32 candidates), so the address is HMAC'd with a server-side secret
+    instead. The limiter's own storage never holds anything that leads back to
+    an address.
 
     `trust_forwarded_for` exists because a reverse proxy makes every caller look
     like the proxy. It is off by default and must only be turned on when a proxy
@@ -151,7 +182,7 @@ def client_key(
                 index = max(0, len(parts) - max(1, forwarded_hops) - 1)
                 host = parts[index]
 
-    digest = hashlib.sha256(f"{scope}:{host}".encode()).hexdigest()[:16]
+    digest = hmac.new(_limiter_secret(), f"{scope}:{host}".encode(), hashlib.sha256).hexdigest()[:16]
     return f"{scope}:{digest}"
 
 

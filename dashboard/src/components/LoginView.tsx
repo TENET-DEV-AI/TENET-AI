@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { GoogleSignIn } from './GoogleSignIn';
 import type { GoogleClaims } from '../utils/google';
 import { recordSignIn } from '../utils/signinLog';
+import { CONSOLE_VERSION } from '../config';
 
 export interface ConsoleUser {
   email: string;
@@ -93,9 +94,9 @@ export function LoginView({ onLoginSuccess }: LoginViewProps) {
     }
     if (VALID_ACCOUNTS[username.trim()] !== password) {
       setError(
-        googleEnabled
-          ? 'Local credentials are not enabled in this build. Sign in with Google.'
-          : 'Invalid credentials. Use analyst@tenet.ai / password123 or fill the demo credentials.',
+        PASSWORD_ENABLED
+          ? 'Invalid credentials. Use analyst@tenet.ai / password123 or fill the demo credentials.'
+          : 'Local credentials are not enabled in this build. Sign in with Google.',
       );
       return;
     }
@@ -126,7 +127,7 @@ export function LoginView({ onLoginSuccess }: LoginViewProps) {
           </svg>
           <div>
             <b style={{ fontFamily: 'var(--f-display)', fontSize: 17, display: 'block', lineHeight: 1.1 }}>TENET AI</b>
-            <span className="lbl">console · 0.2.0</span>
+            <span className="lbl">console · {CONSOLE_VERSION}</span>
           </div>
         </div>
 
@@ -155,9 +156,11 @@ export function LoginView({ onLoginSuccess }: LoginViewProps) {
             <span className="badge">Restricted · SOC portal</span>
             <h1>TENET AI Console</h1>
             <p className="hint" style={{ marginTop: 8, lineHeight: 1.65 }}>
-              {googleEnabled
+              {googleEnabled && PASSWORD_ENABLED
                 ? 'Sign in with the Google account your organisation issued you, or use analyst credentials.'
-                : 'Authenticate with your analyst credentials to inspect intercepted LLM events.'}
+                : googleEnabled
+                  ? 'Sign in with the Google account your organisation issued you.'
+                  : 'Authenticate with your analyst credentials to inspect intercepted LLM events.'}
             </p>
           </div>
 
@@ -191,9 +194,11 @@ export function LoginView({ onLoginSuccess }: LoginViewProps) {
                 onSignedIn={handleGoogle}
                 onError={handleGoogleError}
               />
-              <div className="auth-divider" role="presentation">
-                <span>or sign in with credentials</span>
-              </div>
+              {PASSWORD_ENABLED && (
+                <div className="auth-divider" role="presentation">
+                  <span>or sign in with credentials</span>
+                </div>
+              )}
             </>
           )}
 

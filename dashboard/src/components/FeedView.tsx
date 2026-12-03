@@ -1,6 +1,6 @@
 import type { SecurityEvent } from '../types/security';
 import { threatTypeLabel } from '../constants/charts';
-import { clockLabel, dateTimeLabel, verdictTone, workflowStatus } from '../utils/alerts';
+import { clockLabel, dateTimeLabel, isOpen, parseTimestamp, verdictTone, workflowStatus } from '../utils/alerts';
 
 interface FeedViewProps {
   events: SecurityEvent[];
@@ -10,7 +10,7 @@ interface FeedViewProps {
 
 export function FeedView({ events, onOpenModal, onSelect }: FeedViewProps) {
   const rows = [...events]
-    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+    .sort((a, b) => parseTimestamp(b.timestamp) - parseTimestamp(a.timestamp))
     .slice(0, 200);
 
   return (
@@ -71,7 +71,12 @@ export function FeedView({ events, onOpenModal, onSelect }: FeedViewProps) {
                     </td>
                     <td>
                       <span style={{ display: 'flex', gap: 5 }}>
-                        <button className="mini abtn" onClick={() => onSelect(event.event_id)}>
+                        <button
+                          className="mini abtn"
+                          onClick={() => onSelect(event.event_id)}
+                          disabled={!isOpen(event)}
+                          title={isOpen(event) ? 'Open in the triage queue' : 'Benign and resolved events stay in the feed'}
+                        >
                           Triage
                         </button>
                         <button
@@ -91,7 +96,8 @@ export function FeedView({ events, onOpenModal, onSelect }: FeedViewProps) {
         </div>
       </section>
       <p className="hint" style={{ marginTop: 10 }}>
-        The raw stream, newest first. Triage opens the same alert in the queue; Open shows the investigation view.
+        The raw stream, newest first. Triage opens the alert in the queue — it is disabled for benign
+        and resolved events, which are not queue items. Open shows the investigation view.
       </p>
     </section>
   );

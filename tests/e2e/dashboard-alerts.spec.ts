@@ -19,7 +19,7 @@ test.describe('SOC Console Alert Management E2E Suite', () => {
     await page.waitForLoadState('domcontentloaded');
 
     // The queue is the triage surface: rail → Triage queue
-    await page.locator('.rail .nav a').filter({ hasText: 'Triage queue' }).click();
+    await page.locator('.rail .nav button').filter({ hasText: 'Triage queue' }).click();
     await expect(page.locator('.qlist')).toBeVisible();
   });
 

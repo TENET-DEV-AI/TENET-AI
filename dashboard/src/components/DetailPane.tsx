@@ -80,7 +80,9 @@ export function DetailPane({
         <div className="t">
           <h2>{typeLabel}</h2>
           <div className="sub">
-            {event.source_type} · {event.source_id} · {event.model} · {agoLabel(captureAgeMinutes(event))} ago
+            {event.source_type} · {event.source_id} · {event.model} · {captureAgeMinutes(event) < 1
+              ? 'just now'
+              : `${agoLabel(captureAgeMinutes(event))} ago`}
           </div>
         </div>
         <div className="nav">
@@ -171,11 +173,11 @@ export function DetailPane({
         {tab === 'trace' && (
           <div className="pane on">
             <div className="sect">
-              <span className="lbl">Pipeline</span>
+              <span className="lbl">Pipeline · what the event records</span>
               <div className="trace">
                 <div className="tstep">
                   <span className="b ok" />
-                  <span>Ingest service accepted the request</span>
+                  <span>Ingest accepted the request</span>
                   <span className="mono">{event.source_type}</span>
                 </div>
                 <div className="tstep">
@@ -185,12 +187,17 @@ export function DetailPane({
                 </div>
                 <div className="tstep">
                   <span className={`b ${event.blocked ? 'bad' : 'ok'}`} />
-                  <span>{event.blocked ? 'Policy blocked the request' : 'Policy allowed the request'}</span>
-                  <span className="mono">{event.verdict}</span>
+                  <span>{event.blocked ? 'Blocked before the model' : 'Forwarded to the model'}</span>
+                  <span className="mono">{event.model}</span>
+                </div>
+                <div className="tstep">
+                  <span className="b ok" />
+                  <span>Workflow status</span>
+                  <span className="mono">{workflowStatus(event)}</span>
                 </div>
               </div>
               <p className="hint" style={{ marginTop: 10 }}>
-                Per-stage latency is reported by the analyzer; this build shows only what the event carries.
+                Stages, not timings: the event carries the outcome of each hop, not its latency.
               </p>
             </div>
           </div>

@@ -22,6 +22,7 @@ import {
   ageMinutes,
   isOpen,
   isOverSla,
+  parseTimestamp,
   rankForTriage,
   severityOf,
   slaRemainingLabel,
@@ -87,7 +88,7 @@ export function OverviewView({
   const overSla = ranked.filter(isOverSla);
   const blockedCount = events.filter(e => e.blocked).length;
   const inBucket = (event: SecurityEvent, bucket: TimeBucket) => {
-    const ts = new Date(event.timestamp).getTime();
+    const ts = parseTimestamp(event.timestamp);
     const from = new Date(bucket.dateFrom).getTime();
     const to = new Date(bucket.dateTo).getTime();
     return ts >= from && ts <= to;
@@ -114,7 +115,7 @@ export function OverviewView({
   const recent = useMemo(
     () =>
       [...events]
-        .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+        .sort((a, b) => parseTimestamp(b.timestamp) - parseTimestamp(a.timestamp))
         .slice(0, 7),
     [events],
   );
@@ -140,7 +141,7 @@ export function OverviewView({
     {
       label: 'Awaiting triage',
       value: openCount,
-      detail: openCount ? `oldest ${agoLabel(ageMinutes(ranked[0]))} in queue` : 'queue clear',
+      detail: openCount ? `oldest ${agoLabel(Math.max(...ranked.map(ageMinutes)))} in queue` : 'queue clear',
       series: openSeries,
       tone: 'amber',
       stroke: '#D9A441',

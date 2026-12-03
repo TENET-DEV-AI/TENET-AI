@@ -53,19 +53,37 @@ class TestSlidingWindowLimiter:
         with pytest.raises(ValueError):
             SlidingWindowLimiter(limit=1, window_seconds=0)
 
-    def test_evicts_buckets_once_their_last_hit_is_stale(self, monkeypatch):
+    def test_evicts_stale_buckets(self, monkeypatch):
         monkeypatch.setattr("services.ingest.ratelimit.MAX_TRACKED_KEYS", 5)
 
         clock = Clock()
         limiter = SlidingWindowLimiter(limit=5, window_seconds=60, clock=clock)
-        for index in range(6):
+        for index in range(5):
             limiter.hit(f"old:{index}")
-        assert len(limiter._hits) == 6
 
         # Move past the window, then trip the sweep with one more caller.
         clock.now += 61
         limiter.hit("new:1")
         assert list(limiter._hits) == ["new:1"]
+
+    def test_caps_the_map_even_when_every_caller_is_active(self, monkeypatch):
+        monkeypatch.setattr("services.ingest.ratelimit.MAX_TRACKED_KEYS", 5)
+
+        clock = Clock()
+        limiter = SlidingWindowLimiter(limit=5, window_seconds=600, clock=clock)
+        for index in range(8):
+            clock.now += 1
+            limiter.hit(f"live:{index}")
+
+        # Nothing is stale, so the oldest active buckets go instead of growing.
+        assert len(limiter._hits) <= 5
+        assert "live:7" in limiter._hits
+
+    def test_rejects_a_non_positive_limit(self):
+        with pytest.raises(ValueError):
+            SlidingWindowLimiter(limit=0)
+        with pytest.raises(ValueError):
+            SlidingWindowLimiter(limit=1, window_seconds=0)
 
 
 class TestClientKey:
@@ -159,3 +177,68 @@ def test_retry_after_is_always_positive(limit):
     allowed, retry_after = limiter.hit("k")
     assert allowed is False
     assert retry_after >= 1
+
+
+class FakeRedis:
+    """A minimal INCR/EXPIRE client that returns scripted counts."""
+
+    def __init__(self, counts):
+        self._counts = list(counts)
+        self.incr_calls = 0
+        self.expire_calls = 0
+
+    def incr(self, key):
+        self.incr_calls += 1
+        value = self._counts.pop(0) if self._counts else 0
+
+        async def ok():
+            return value
+
+        return ok()
+
+    def expire(self, key, ttl):
+        self.expire_calls += 1
+
+        async def ok():
+            return True
+
+        return ok()
+
+
+class TestRedisLimiterSuccessPath:
+    def _limiter(self, counts, limit=2, window=60):
+        client = FakeRedis(counts)
+
+        async def call(coro):
+            return await coro
+
+        return RedisLimiter(call=call, client_getter=lambda: client, limit=limit, window_seconds=window), client
+
+    def test_allows_until_the_limit_then_blocks(self):
+        limiter, _ = self._limiter([1, 2, 3])
+
+        assert asyncio.run(limiter.hit("k"))[0] is True
+        assert asyncio.run(limiter.hit("k"))[0] is True
+        allowed, retry_after = asyncio.run(limiter.hit("k"))
+        assert allowed is False
+        assert 1 <= retry_after <= 60
+
+    def test_sets_a_ttl_only_on_the_first_hit_of_a_bucket(self):
+        limiter, client = self._limiter([1, 2], limit=5)
+        asyncio.run(limiter.hit("k"))
+        asyncio.run(limiter.hit("k"))
+        assert client.expire_calls == 1
+
+    def test_retry_after_counts_to_the_bucket_boundary(self):
+        clock = Clock(now=1000.0)  # 1000 % 60 = 40s into the bucket
+        client = FakeRedis([5])
+
+        async def call(coro):
+            return await coro
+
+        limiter = RedisLimiter(
+            call=call, client_getter=lambda: client, limit=1, window_seconds=60, clock=clock
+        )
+        allowed, retry_after = asyncio.run(limiter.hit("k"))
+        assert allowed is False
+        assert retry_after == 20  # 60 - 40

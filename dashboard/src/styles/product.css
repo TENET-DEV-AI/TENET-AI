@@ -278,3 +278,18 @@
 .pill.offline i{background:var(--ember)}
 .pill i.busy{animation:tenetPulse 1.1s ease-in-out infinite}
 @keyframes tenetPulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* Rail items are buttons now (they switch views, they do not navigate). */
+.nav button{display:flex;align-items:center;gap:9px;width:100%;padding:7px 10px;border-radius:6px;
+  font-size:12.5px;color:var(--dim);text-align:left;transition:.15s;background:none;border:0;cursor:pointer}
+.nav button:hover{color:var(--paper);background:var(--ink-3)}
+.nav button.on{color:var(--paper);background:var(--ink-3)}
+.nav button svg{width:15px;height:15px;flex:none;opacity:.8}
+.nav button .n{margin-left:auto;font-family:var(--f-mono);font-size:9.5px;color:var(--faint)}
+.nav button.on .n{color:var(--ember-2)}
+.nav .disabled{display:flex;align-items:center;gap:9px;width:100%;padding:7px 10px;border-radius:6px;
+  font-size:12.5px;color:var(--faint);opacity:.5;cursor:not-allowed}
+.nav .disabled svg{width:15px;height:15px;flex:none}
+
+/* The live state is calm, not a threat: ember stays reserved for blocked. */
+.pill.live i{background:var(--safe, #7FA86A)}
