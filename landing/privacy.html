@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="/theme.js"></script>
+<title>Privacy — TENET AI</title>
+<meta name="description" content="What TENET AI collects, why, and for how long. The site sets no tracking cookies and runs no analytics; the console keeps a sign-in log for access auditing.">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0C0A09">
+<link rel="stylesheet" href="/src/styles/tenet.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="shell">
+
+<header class="page-top">
+  <div class="top-in">
+    <a class="wordmark" href="/" aria-label="TENET AI">
+      <svg class="mk" aria-hidden="true"><use href="#tenet-mark"/></svg> TENET&nbsp;AI
+    </a>
+    <a class="back" href="/">← back to the site</a>
+  </div>
+</header>
+
+<section class="sec" id="privacy">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">§ 09 — Privacy</div>
+      <div class="sec-title"><h2>What we keep,<br><em>and what we do not.</em></h2></div>
+      <div class="sec-note"><p>Plain language, no asterisks. If this page and the software ever disagree, the software is wrong and we will fix it.</p></div>
+    </div>
+
+    <div class="legal">
+      <h3>The short version</h3>
+      <p>This website sets no tracking cookies, runs no analytics, loads no advertising and requests nothing from a third-party host. The console keeps a sign-in log — email, provider, role, time — so an operator can see who has access. Beyond that, the only data the software holds is what your own deployment chooses to intercept: the prompts your applications send.</p>
+
+      <h3>If you only read the site</h3>
+      <ul>
+        <li>No cookies are set by us. Your colour-scheme choice is stored in your browser's <strong>localStorage</strong> under <code>tenet-theme</code>; it never leaves the device.</li>
+        <li>The payload test bench runs entirely in your browser. Whatever you type into it is not transmitted anywhere.</li>
+        <li>We do not run analytics, pixels, session recording or A/B tests.</li>
+      </ul>
+
+      <h3>If you sign in to the console</h3>
+      <p>The console is a restricted surface, so every successful sign-in is appended to a log on the deployment that hosts it:</p>
+      <dl>
+        <dt>Recorded</dt>
+        <dd>Email address, sign-in provider (<code>google</code> or <code>password</code>), the role the session opened with, the Workspace domain when Google supplies one, and the time.</dd>
+        <dt>Not recorded</dt>
+        <dd>IP address, user agent, device fingerprint, prompt or event content, and anything you do after signing in. The rate limiter that protects the sign-in endpoint keeps counters keyed by a keyed hash of the caller's address — countable, not reversible.</dd>
+        <dt>Why</dt>
+        <dd>Access auditing — who can read intercepted traffic is a security question, and the log answers it. It is also what makes the seven-day count in the console possible.</dd>
+        <dt>How long</dt>
+        <dd>The record is kept in the deployment's own storage. Nothing is sent to us. The daily counters expire after 400 days, but the log entries and the set of distinct accounts do not expire on their own — the operator has to trim them. 90 days is a sensible default.</dd>
+        <dt>Turning it off</dt>
+        <dd>The operator can set <code>SIGNIN_LOG_ENABLED=false</code>. The sign-in still works; nothing is recorded.</dd>
+      </dl>
+
+      <h3>Signing in with Google</h3>
+      <p>When you choose “Continue with Google”, the request goes to Google, and Google returns a signed token that tells the console who you are. We read the email, name and profile picture from that token. Google's handling of your account is governed by <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google's privacy policy</a>; we do not receive your password.</p>
+
+      <h3>Fonts</h3>
+      <p>The three typefaces are served from this site, not from a font network. Loading a page here makes no request to Google, so no third party sees your address.</p>
+
+      <h3>Self-hosted deployments</h3>
+      <p>TENET AI is software you run. When you host it, <strong>you</strong> are the controller of the data in your deployment — the sign-in log, the intercepted prompts, everything. This page describes what the software does by default; your operator's policy governs your data.</p>
+
+      <h3>Your rights</h3>
+      <p>You can ask for a copy of what a deployment holds about you, ask for it to be corrected or erased, or object to it being used for anything beyond access auditing. Start with the operator of the console you signed in to; for anything about this website or the project itself, open an issue at <a href="https://github.com/TENET-DEV-AI/TENET-AI/issues" target="_blank" rel="noreferrer">TENET-DEV-AI/TENET-AI</a>.</p>
+      <p>One thing worth saying plainly: using the sign-in log to email people who signed in is a different purpose from auditing access, and in most jurisdictions it needs a different basis. If a deployment wants a marketing list, it should ask for one.</p>
+
+      <h3>Changes</h3>
+      <p>If what the software collects changes, this page changes in the same commit. The date below is the date of the last substantive edit.</p>
+
+      <p class="stamp">Last updated 28 November 2026 · TENET AI · MIT licensed</p>
+    </div>
+  </div>
+</section>
+
+<footer class="colophon">
+  <div class="wrap">
+    <div class="colo-grid">
+      <div>
+        <a class="wordmark" href="/" style="margin-bottom:14px;display:flex"><svg class="mk" aria-hidden="true"><use href="#tenet-mark"/></svg> TENET&nbsp;AI</a>
+        <p class="small" style="max-width:34ch">An open-source security layer for LLM applications.</p>
+        <p class="mono faint" style="margin-top:14px">MIT · self-hosted · no telemetry</p>
+      </div>
+      <div>
+        <h5>Site</h5>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/#install">Install</a></li>
+          <li><a href="/privacy.html">Privacy</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Project</h5>
+        <ul>
+          <li><a href="https://github.com/TENET-DEV-AI/TENET-AI" target="_blank" rel="noreferrer">GitHub</a></li>
+          <li><a href="https://github.com/TENET-DEV-AI/TENET-AI/blob/main/SECURITY.md" target="_blank" rel="noreferrer">Security policy</a></li>
+          <li><a href="https://github.com/TENET-DEV-AI/TENET-AI/blob/main/CONTRIBUTING.md" target="_blank" rel="noreferrer">Contributing</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="tenet-mark" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="42.5" fill="none" stroke="currentColor" stroke-width="4.5"/>
+    <path d="M24 26H76V34H54V64H46V34H24Z" fill="currentColor"/>
+    <path d="M46 66H54V76H46Z" fill="var(--ember)"/>
+  </symbol>
+</svg>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# TENET AI — public marketing site. Nothing here needs hiding; the console is a
+# separate, authenticated surface and is not linked for crawling.
+User-agent: *
+Allow: /
+
+Sitemap: https://tenet-ai.org/sitemap.xml
