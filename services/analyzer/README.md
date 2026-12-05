@@ -187,8 +187,54 @@ Request Body:
 | PROMPT_INJECTION_THRESHOLD | 0.75              | Classification threshold      |
 | SHUTDOWN_TIMEOUT           | 10.0              | Graceful shutdown timeout     |
 | CORS_ALLOWED_ORIGINS       | localhost origins | Allowed CORS origins          |
+| TENET_JEV_BACKEND          | sklearn           | `sklearn` (Jev off), `jev_api` or `jev_local` |
+| TENET_JEV_URL              | (unset)           | Jev endpoint, required when Jev is on |
+| TENET_JEV_API_KEY          | (unset)           | Optional bearer token |
+| TENET_JEV_TIMEOUT          | 3.0               | Jev request timeout in seconds |
+| TENET_JEV_CACHE_SIZE       | 1024              | Cached states (0 disables) |
+| TENET_JEV_COOLDOWN         | 30.0              | Seconds Jev is skipped after a failure |
 
 ---
+
+## Optional Jev Zero-Shot Classifier
+
+Jev is TypeSafe AI's "System One" decision model. It reads a state plus typed
+questions (`noul`, `choice`, `score`) and returns calibrated probabilities. It is
+**off by default**; set `TENET_JEV_BACKEND` to turn it on.
+
+* `jev_local`: a self-hosted open-weight Jev-style model (for example behind vLLM). Prompts stay in-house.
+* `jev_api`: a hosted endpoint. This sends prompts to a third party, so it conflicts with the self-hosted, no-telemetry default. Enable it deliberately.
+
+Every prompt is sent with three questions: `malicious` (noul), `threat_type`
+(choice: benign, prompt_injection, jailbreak, data_extraction, phishing) and
+`severity` (score: none to critical). The request body is
+`{"state": <prompt>, "questions": {...}}`; the response shape that is parsed is
+documented in `services/analyzer/jev.py` (`parse_response`).
+
+### Verdict mapping
+
+* `risk_score` = P(malicious), raised by at most 0.1 when the severity rubric is high.
+* `threat_type` = most likely non-benign option when P(malicious) > 0.5, otherwise none.
+* Jev's own verdict: above 0.8 malicious, above 0.5 suspicious, otherwise benign.
+* The final verdict comes from the ensemble: Jev can lift a benign result to
+  `suspicious` (manual review) but never to `malicious` alone. It lifts
+  `suspicious` to `malicious` only when the heuristics or sklearn already flagged
+  the prompt. A benign Jev answer never lowers a verdict.
+* All probabilities appear under `details.jev` (marked `untrusted`). Identical
+  prompts are served from a bounded cache. On any error or timeout Jev is skipped
+  for the cooldown period and the heuristic + sklearn result is returned unchanged.
+
+### Security caveat: the state is not hostile
+
+TypeSafe's documentation states that Jev does not treat the state as hostile, so
+text inside the prompt being classified can steer Jev's answer, which means the
+classifier can be prompt-injected by its own input. Treat its output as untrusted
+and never use it as the only gate for allowing an action.
+
+### Benchmark
+
+`python scripts/benchmark_jev.py` runs `data/benchmark_dataset.json` with Jev off
+and then with the configured `TENET_JEV_*` backend and prints both side by side.
 
 ## Machine Learning Model
 

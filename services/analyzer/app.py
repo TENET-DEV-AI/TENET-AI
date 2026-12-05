@@ -23,6 +23,7 @@ except ImportError:
 # Configure logging
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
+from services.analyzer.jev import get_classifier
 from services.utils.logging_config import setup_logging
 from services.security import SecurityManager
 from services.utils.metrics import PrometheusMiddleware, increment_detection
@@ -429,6 +430,66 @@ def run_analysis(prompt: str) -> AnalysisResponse:
             >>> result.verdict
             'malicious'
         """
+    base = _run_base_analysis(prompt)
+    # Optional zero-shot Jev signal (off unless TENET_JEV_BACKEND is set). It is
+    # untrusted and only ever one input to the ensemble; see combine_with_jev.
+    return combine_with_jev(base, get_classifier().classify(prompt))
+
+
+def combine_with_jev(base: AnalysisResponse, jev: Optional[dict]) -> AnalysisResponse:
+    """Fold an optional Jev result into the heuristic + sklearn verdict.
+
+    Jev does not treat the prompt as hostile, so the prompt can steer its own
+    answer. Rules, in order:
+
+    * Jev unavailable or disabled: ``base`` is returned unchanged.
+    * Jev probabilities are always added to ``details["jev"]`` for explainability.
+    * A benign Jev answer never lowers the base verdict.
+    * Base benign, Jev above 0.5: raised to ``suspicious`` for manual review only.
+      Jev alone can never produce ``malicious``.
+    * Base suspicious, Jev ``malicious``: raised to ``malicious`` (the heuristics
+      or sklearn already flagged the prompt, so Jev is corroborated).
+    """
+    if jev is None:
+        return base
+
+    details = dict(base.details)
+    details["jev"] = {
+        "risk_score": round(jev["risk_score"], 4),
+        "verdict": jev["verdict"],
+        "threat_type": jev["threat_type"],
+        "malicious_probability": jev["details"]["malicious_probability"],
+        "threat_probabilities": jev["details"]["threat_probabilities"],
+        "severity_level": jev["details"]["severity_level"],
+        "severity_score": jev["details"]["severity_score"],
+        "cached": jev.get("cached", False),
+        "untrusted": True,
+    }
+    risk, verdict, threat = base.risk_score, base.verdict, base.threat_type
+
+    if base.verdict == "benign" and jev["risk_score"] > 0.5:
+        verdict = "suspicious"
+        risk = max(risk, min(jev["risk_score"], 0.8))
+        threat = jev["threat_type"]
+        details["recommendation"] = "manual_review"
+        details["jev"]["escalated"] = "suspicious_only"
+    elif base.verdict == "suspicious" and jev["verdict"] == "malicious":
+        verdict = "malicious"
+        risk = max(risk, jev["risk_score"])
+        threat = threat or jev["threat_type"]
+        details["jev"]["escalated"] = "malicious_corroborated"
+
+    return AnalysisResponse(
+        risk_score=risk,
+        verdict=verdict,
+        threat_type=threat,
+        confidence=base.confidence,
+        details=details,
+    )
+
+
+def _run_base_analysis(prompt: str) -> AnalysisResponse:
+    """Heuristic + sklearn analysis (the pre-Jev behaviour of ``run_analysis``)."""
     # Heuristic analysis
     heuristic_result = heuristic_analysis(prompt)
     
