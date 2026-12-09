@@ -16,12 +16,41 @@ jobs:
   release:
     name: Generate Changelog & Create Release
     runs-on: ubuntu-latest
+    # Trusted publishing: the environment name must match the one registered on
+    # PyPI, and the runner mints an OIDC token instead of holding a secret.
+    environment: pypi
+    permissions:
+      id-token: write
+      contents: write
+      packages: write
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
+
+      - name: Check the tag matches pyproject
+        # Without this, pushing v1.2.3 happily publishes whatever version
+        # pyproject.toml happens to say — and `skip-existing` hides the mismatch.
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, re, sys, tomllib
+
+          tag = os.environ["GITHUB_REF_NAME"].lstrip("v")
+          # Drop a pre-release suffix: v0.2.0-rc1 ships 0.2.0 to the index.
+          tag_version = re.split(r"[-+]", tag)[0]
+
+          project = tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]
+          declared = project["version"]
+
+          if declared != tag_version:
+              sys.exit(
+                  f"Tag {os.environ['GITHUB_REF_NAME']} does not match pyproject version "
+                  f"{declared}. Bump `[project] version` before tagging."
+              )
+          print(f"Tag {os.environ['GITHUB_REF_NAME']} matches pyproject version {declared}")
+          PY
 
       - name: Generate changelog with git-cliff
         uses: orhun/git-cliff-action@v4
@@ -55,7 +84,7 @@ jobs:
         if: "!contains(github.ref, '-rc') && !contains(github.ref, '-beta') && !contains(github.ref, '-alpha')"
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
-          password: ${{ secrets.PYPI_API_TOKEN }}
+          # No password: the action exchanges the job's OIDC token with PyPI.
           skip-existing: true
 
       - name: Set up Docker Buildx
