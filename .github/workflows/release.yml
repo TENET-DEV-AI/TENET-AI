@@ -16,6 +16,13 @@ jobs:
   release:
     name: Generate Changelog & Create Release
     runs-on: ubuntu-latest
+    # Trusted publishing: the environment name must match the one registered on
+    # PyPI, and the runner mints an OIDC token instead of holding a secret.
+    environment: pypi
+    permissions:
+      id-token: write
+      contents: write
+      packages: write
 
     steps:
       - name: Checkout code
@@ -77,7 +84,7 @@ jobs:
         if: "!contains(github.ref, '-rc') && !contains(github.ref, '-beta') && !contains(github.ref, '-alpha')"
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
-          password: ${{ secrets.PYPI_API_TOKEN }}
+          # No password: the action exchanges the job's OIDC token with PyPI.
           skip-existing: true
 
       - name: Set up Docker Buildx
