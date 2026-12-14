@@ -140,3 +140,24 @@ test.describe('Site furniture', () => {
     await expect(page.locator('.notfound a[href="/"]')).toBeVisible();
   });
 });
+
+test.describe('Footer', () => {
+  test('project links point at the real documents', async ({ page }) => {
+    await page.goto(LANDING_URL);
+
+    // Every one of these used to point at #install, which sent readers back to
+    // the top of the page instead of the policy they asked for.
+    const expected: Record<string, string> = {
+      GitHub: 'https://github.com/TENET-DEV-AI/TENET-AI',
+      PyPI: 'https://pypi.org/project/tenet-firewall/',
+      Documentation: 'https://github.com/TENET-DEV-AI/TENET-AI#readme',
+      Contributing: 'https://github.com/TENET-DEV-AI/TENET-AI/blob/main/CONTRIBUTING.md',
+      'Security policy': 'https://github.com/TENET-DEV-AI/TENET-AI/blob/main/SECURITY.md',
+    };
+
+    for (const [label, href] of Object.entries(expected)) {
+      const link = page.locator(`footer a`, { hasText: label }).first();
+      await expect(link).toHaveAttribute('href', href);
+    }
+  });
+});

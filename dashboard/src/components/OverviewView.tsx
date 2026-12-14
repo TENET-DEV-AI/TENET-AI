@@ -87,10 +87,20 @@ export function OverviewView({
   const openCount = ranked.length;
   const overSla = ranked.filter(isOverSla);
   const blockedCount = events.filter(e => e.blocked).length;
+  /**
+   * `dateFrom`/`dateTo` are bare `YYYY-MM-DD`. `new Date('2026-12-02')` is UTC
+   * midnight, so an upper bound of "the 2nd" lands at 00:00 and the bucket looks
+   * empty for anyone not on UTC. Read them as local calendar days instead: start
+   * of the first day through the last millisecond of the last.
+   */
+  const localDayStart = (iso: string) => {
+    const [year, month, day] = iso.split('-').map(Number);
+    return new Date(year, month - 1, day, 0, 0, 0, 0).getTime();
+  };
   const inBucket = (event: SecurityEvent, bucket: TimeBucket) => {
     const ts = parseTimestamp(event.timestamp);
-    const from = new Date(bucket.dateFrom).getTime();
-    const to = new Date(bucket.dateTo).getTime();
+    const from = localDayStart(bucket.dateFrom);
+    const to = localDayStart(bucket.dateTo) + 86_400_000 - 1;
     return ts >= from && ts <= to;
   };
   const totalSeries = timeSeries.map((bucket: TimeBucket) => events.filter(e => inBucket(e, bucket)).length);

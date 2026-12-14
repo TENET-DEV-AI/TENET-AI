@@ -18,9 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     # Trusted publishing: the environment name must match the one registered on
     # PyPI, and the runner mints an OIDC token instead of holding a secret.
-    environment: pypi
     permissions:
-      id-token: write
       contents: write
       packages: write
 
@@ -80,12 +78,12 @@ jobs:
           pip install build
           python -m build
 
-      - name: Publish to PyPI
-        if: "!contains(github.ref, '-rc') && !contains(github.ref, '-beta') && !contains(github.ref, '-alpha')"
-        uses: pypa/gh-action-pypi-publish@release/v1
+      - name: Upload the distribution
+        uses: actions/upload-artifact@v4
         with:
-          # No password: the action exchanges the job's OIDC token with PyPI.
-          skip-existing: true
+          name: dist
+          path: dist/
+          if-no-files-found: error
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
@@ -115,3 +113,27 @@ jobs:
           context: .
           push: true
           tags: ${{ steps.docker-tags.outputs.tags }}
+
+  # Publishing is the only job that may mint a PyPI token. Everything above runs
+  # with contents/packages write and no OIDC, so a compromised step cannot reach
+  # the trusted publisher.
+  publish-pypi:
+    name: Publish to PyPI
+    needs: release
+    runs-on: ubuntu-latest
+    if: "!contains(github.ref, '-rc') && !contains(github.ref, '-beta') && !contains(github.ref, '-alpha')"
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - name: Download the distribution
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Publish
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          # No password: the action exchanges this job's OIDC token with PyPI.
+          skip-existing: true

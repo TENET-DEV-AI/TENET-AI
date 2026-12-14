@@ -25,7 +25,7 @@ import logging
 import os
 import secrets
 import time
-from collections import defaultdict, deque
+from collections import OrderedDict, deque
 from typing import Callable, Deque, Dict, Optional, Tuple
 
 logger = logging.getLogger(__name__)
@@ -51,12 +51,19 @@ class SlidingWindowLimiter:
         self.limit = limit
         self.window = window_seconds
         self._clock = clock
-        self._hits: Dict[str, Deque[float]] = defaultdict(deque)
+        # An LRU map: move-to-end on every hit, pop from the front when over cap.
+        self._hits: "OrderedDict[str, Deque[float]]" = OrderedDict()
 
     def hit(self, key: str) -> Tuple[bool, int]:
         """Record a hit. Returns (allowed, retry_after_seconds)."""
         now = self._clock()
-        hits = self._hits[key]
+        hits = self._hits.get(key)
+        if hits is None:
+            hits = deque()
+            self._hits[key] = hits
+        else:
+            self._hits.move_to_end(key)
+
         while hits and now - hits[0] > self.window:
             hits.popleft()
 
@@ -69,24 +76,31 @@ class SlidingWindowLimiter:
         return True, 0
 
     def _evict(self, now: float) -> None:
-        """Keep the map bounded.
+        """Keep the map bounded, in O(1) per insertion.
 
-        Two passes: first drop buckets whose newest hit is outside the window,
-        then — if the map is still over the cap because every caller is active —
-        drop the least recently seen buckets. Without the second pass a flood of
-        distinct addresses grows the map without bound.
+        The map is an LRU: every hit moves its key to the end, so the front is
+        the least recently seen caller. Once over the cap we drop from the front,
+        first the buckets whose newest hit is already outside the window.
+
+        Trade-off, stated plainly: under a flood of distinct addresses beyond the
+        cap, the oldest callers lose their window and start a fresh quota. The
+        alternative — an unbounded map — is a memory exhaustion bug. Operators who
+        need hard guarantees behind a high-cardinality flood should enforce the
+        budget at the gateway as well.
         """
         if len(self._hits) <= MAX_TRACKED_KEYS:
             return
 
-        for stale_key in [k for k, v in self._hits.items() if not v or now - v[-1] > self.window]:
-            del self._hits[stale_key]
+        # Pass one: anything that has aged out entirely.
+        while self._hits:
+            key, hits = next(iter(self._hits.items()))
+            if hits and now - hits[-1] <= self.window:
+                break
+            del self._hits[key]
 
-        overflow = len(self._hits) - MAX_TRACKED_KEYS
-        if overflow > 0:
-            oldest = sorted(self._hits, key=lambda k: self._hits[k][-1] if self._hits[k] else 0)[:overflow]
-            for key in oldest:
-                del self._hits[key]
+        # Pass two: still over cap, so drop least-recently-seen live buckets.
+        while len(self._hits) > MAX_TRACKED_KEYS:
+            self._hits.popitem(last=False)
 
 
 class RedisLimiter:

@@ -94,9 +94,11 @@ export function LoginView({ onLoginSuccess }: LoginViewProps) {
     }
     if (VALID_ACCOUNTS[username.trim()] !== password) {
       setError(
-        PASSWORD_ENABLED
-          ? 'Invalid credentials. Use analyst@tenet.ai / password123 or fill the demo credentials.'
-          : 'Local credentials are not enabled in this build. Sign in with Google.',
+        !PASSWORD_ENABLED
+          ? 'Local credentials are not enabled in this build. Sign in with Google.'
+          : import.meta.env.DEV
+            ? 'Invalid credentials. Use analyst@tenet.ai / password123 or fill the demo credentials.'
+            : 'Invalid credentials. Check the address and password your SOC lead gave you.',
       );
       return;
     }
@@ -156,11 +158,13 @@ export function LoginView({ onLoginSuccess }: LoginViewProps) {
             <span className="badge">Restricted · SOC portal</span>
             <h1>TENET AI Console</h1>
             <p className="hint" style={{ marginTop: 8, lineHeight: 1.65 }}>
-              {googleEnabled && PASSWORD_ENABLED
-                ? 'Sign in with the Google account your organisation issued you, or use analyst credentials.'
-                : googleEnabled
-                  ? 'Sign in with the Google account your organisation issued you.'
-                  : 'Authenticate with your analyst credentials to inspect intercepted LLM events.'}
+              {!anyMethodEnabled
+                ? 'This deployment has no sign-in method configured yet.'
+                : googleEnabled && PASSWORD_ENABLED
+                  ? 'Sign in with the Google account your organisation issued you, or use analyst credentials.'
+                  : googleEnabled
+                    ? 'Sign in with the Google account your organisation issued you.'
+                    : 'Authenticate with your analyst credentials to inspect intercepted LLM events.'}
             </p>
           </div>
 

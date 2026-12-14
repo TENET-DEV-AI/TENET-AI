@@ -10,6 +10,10 @@ export const API_KEY = import.meta.env.VITE_API_KEY || '';
 
 /**
  * Console build version, shown in the rail, the sign-in card and the error
- * screen. Bump it in one place — package.json — and the three labels follow.
+ * screen. It comes from `package.json` through a Vite `define`, so bumping the
+ * package version moves every label — there is no literal to keep in sync.
  */
-export const CONSOLE_VERSION = import.meta.env.VITE_CONSOLE_VERSION || '0.2.0';
+declare const __APP_VERSION__: string;
+
+export const CONSOLE_VERSION =
+  typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.0.0-dev';

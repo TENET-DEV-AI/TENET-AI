@@ -24,9 +24,14 @@ One JSON record per sign-in:
 cookies, no device fingerprint.
 
 The rate limiter keeps its own counters, keyed by an **HMAC-SHA256** of the
-caller's address with a server-side secret (`RATELIMIT_SECRET`). A plain hash of
-an IPv4 address is reversible by enumeration; a keyed one is not. Set the secret
-on every worker so a caller keeps one bucket across restarts.
+caller's address with a server-side secret (`RATELIMIT_SECRET`, 32+ random
+characters — `openssl rand -hex 32`). A plain hash of an IPv4 address is
+reversible by enumeration; a keyed one is not.
+
+The secret must be the **same on every worker**. Unset, each process mints its
+own key: the hash is still not reversible, but workers no longer agree on who a
+caller is, so the budget is applied once *per worker* and resets on restart. For
+a multi-worker deployment the secret is not optional.
 
 Redis keys, when Redis is available:
 

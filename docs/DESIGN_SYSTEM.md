@@ -54,7 +54,9 @@ Landing (`tenet.css`, light theme):
 | `--safe` | `#4C7A3C` | Allowed, resolved |
 
 Sage (`#7FA86A` console, `#4C7A3C` paper) means safe and nothing else. It is the
-only fourth hue, and it appears on status dots, not on type.
+only fourth hue. It appears on status dots and on verdict/status **text** —
+"allowed", "resolved", the letterpress stamp — but never as a heading, a link or
+a decorative fill.
 
 Radii: `6px` controls, `9–10px` panels, `999px` pills.
 

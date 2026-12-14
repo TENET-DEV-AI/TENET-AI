@@ -191,6 +191,7 @@ docs/            design system, testing, benchmarking, integrations
 ```bash
 pip install -r requirements-dev.txt      # pytest, httpx, the test doubles
 npm install                              # root: @playwright/test
+npm --prefix landing install             # landing deps — the e2e suite starts its dev server
 npm --prefix dashboard install           # console deps, including vitest
 
 pytest tests/unit/                       # python unit tests
