@@ -15,7 +15,7 @@ cluster, with a SOC console for the analyst who has to read the log.
 
 </div>
 
-[![TENET AI — the firewall for your AI](https://raw.githubusercontent.com/TENET-DEV-AI/TENET-AI/main/docs/screenshots/marketing.jpg)](https://tenet-ai.org)
+[![TENET AI — the firewall for your AI](https://raw.githubusercontent.com/TENET-DEV-AI/TENET-AI/main/docs/screenshots/marketing.jpg)](https://tenet-aiorg.vercel.app)
 
 ![TENET AI console — triage queue](https://raw.githubusercontent.com/TENET-DEV-AI/TENET-AI/main/docs/screenshots/console-triage.png)
 
@@ -43,7 +43,7 @@ work the queue.
 
 The marketing site lives in [`landing/`](landing/) — an editorial field-manual
 page with a working payload test bench that runs the rule engine in your browser.
-The card at the top of this page is the site's share image, and the full page is at [tenet-ai.org](https://tenet-ai.org).
+The card at the top of this page is the site's share image, and the full page is at [tenet-aiorg.vercel.app](https://tenet-aiorg.vercel.app).
 
 ## Install
 
@@ -202,7 +202,7 @@ npx playwright test                      # e2e: landing + console
 
 ## Documentation
 
-- [Privacy notice](https://tenet-ai.org/privacy.html) (source: `landing/privacy.html`)
+- [Privacy notice](https://tenet-aiorg.vercel.app/privacy.html) (source: `landing/privacy.html`)
 - [Design system](docs/DESIGN_SYSTEM.md)
 - [Benchmarking](docs/BENCHMARKING.md) · [Testing](docs/testing.md) · [E2E](docs/E2E_TESTING.md)
 - [Integrations](docs/integrations.md) · [Load testing](docs/load-testing.md)

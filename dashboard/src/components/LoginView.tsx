@@ -49,7 +49,7 @@ const PASSWORD_ENABLED =
  * The privacy notice belongs to whoever runs this deployment. Point it at your
  * own page with VITE_PRIVACY_URL; the project default is the hosted notice.
  */
-const PRIVACY_URL = import.meta.env.VITE_PRIVACY_URL || 'https://tenet-ai.org/privacy.html';
+const PRIVACY_URL = import.meta.env.VITE_PRIVACY_URL || 'https://tenet-aiorg.vercel.app/privacy.html';
 
 export function LoginView({ onLoginSuccess }: LoginViewProps) {
   const googleEnabled = Boolean(GOOGLE_CLIENT_ID);
