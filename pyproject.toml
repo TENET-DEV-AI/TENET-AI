@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tenet-firewall"
-version = "0.1.0"
+version = "0.2.0"
 description = "Defensive middleware for LLM applications — inspect every prompt before it reaches the model."
 readme = "README.md"
 requires-python = ">=3.12"

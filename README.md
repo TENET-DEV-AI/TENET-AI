@@ -15,7 +15,7 @@ cluster, with a SOC console for the analyst who has to read the log.
 
 </div>
 
-[![TENET AI — the firewall for your AI](https://raw.githubusercontent.com/TENET-DEV-AI/TENET-AI/main/docs/screenshots/landing-hero.jpg)](https://github.com/TENET-DEV-AI/TENET-AI)
+[![TENET AI — the firewall for your AI](https://raw.githubusercontent.com/TENET-DEV-AI/TENET-AI/main/docs/screenshots/marketing.jpg)](https://tenet-ai.org)
 
 ![TENET AI console — triage queue](https://raw.githubusercontent.com/TENET-DEV-AI/TENET-AI/main/docs/screenshots/console-triage.png)
 
@@ -43,7 +43,7 @@ work the queue.
 
 The marketing site lives in [`landing/`](landing/) — an editorial field-manual
 page with a working payload test bench that runs the rule engine in your browser.
-The screenshot at the top of this page is that site.
+The card at the top of this page is the site's share image, and the full page is at [tenet-ai.org](https://tenet-ai.org).
 
 ## Install
 
