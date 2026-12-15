@@ -101,9 +101,12 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           TAG_NAME: ${{ github.ref_name }}
         run: |
-          TAGS="ghcr.io/${REPOSITORY}:${TAG_NAME}"
+          # GHCR requires a lowercase path; the org name has capitals, so the
+          # first tag push failed with "repository name must be lowercase".
+          IMAGE="ghcr.io/${REPOSITORY,,}"
+          TAGS="${IMAGE}:${TAG_NAME}"
           if [[ ! "${TAG_NAME}" =~ -(rc|beta|alpha) ]]; then
-            TAGS="${TAGS},ghcr.io/${REPOSITORY}:latest"
+            TAGS="${TAGS},${IMAGE}:latest"
           fi
           echo "tags=${TAGS}" >> $GITHUB_OUTPUT
 
