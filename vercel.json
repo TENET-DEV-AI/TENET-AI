@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm --prefix landing run build",
-  "installCommand": "npm --prefix landing install",
+  "installCommand": "cd landing && npm ci",
+  "buildCommand": "cd landing && npm run build",
   "outputDirectory": "landing/dist",
   "headers": [
     {
