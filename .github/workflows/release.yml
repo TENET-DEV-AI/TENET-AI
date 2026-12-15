@@ -101,21 +101,33 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           TAG_NAME: ${{ github.ref_name }}
         run: |
-          # GHCR requires a lowercase path; the org name has capitals, so the
-          # first tag push failed with "repository name must be lowercase".
+          # GHCR requires a lowercase path; the org name has capitals.
+          # There is no Dockerfile at the repository root — the images are
+          # per-service — so each gets its own name and build file.
           IMAGE="ghcr.io/${REPOSITORY,,}"
-          TAGS="${IMAGE}:${TAG_NAME}"
+          SUFFIX=""
           if [[ ! "${TAG_NAME}" =~ -(rc|beta|alpha) ]]; then
-            TAGS="${TAGS},${IMAGE}:latest"
+            SUFFIX=",${IMAGE}-{svc}:latest"
           fi
-          echo "tags=${TAGS}" >> $GITHUB_OUTPUT
+          for svc in ingest analyzer; do
+            echo "${svc}_tags=${IMAGE}-${svc}:${TAG_NAME}${SUFFIX//\{svc\}/${svc}}" >> $GITHUB_OUTPUT
+          done
 
-      - name: Build and push Docker image
+      - name: Build and push the ingest image
         uses: docker/build-push-action@v7
         with:
           context: .
+          file: services/ingest/Dockerfile
           push: true
-          tags: ${{ steps.docker-tags.outputs.tags }}
+          tags: ${{ steps.docker-tags.outputs.ingest_tags }}
+
+      - name: Build and push the analyzer image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: services/analyzer/Dockerfile
+          push: true
+          tags: ${{ steps.docker-tags.outputs.analyzer_tags }}
 
   # Publishing is the only job that may mint a PyPI token. Everything above runs
   # with contents/packages write and no OIDC, so a compromised step cannot reach
